@@ -2513,7 +2513,7 @@ export const ru = {
   },
   options: {
     memoDensity: {
-      preview: "Список с превью",
+      preview: "Карточки с превью",
       compact: "Компактный список",
     },
     memoSort: {
@@ -2576,8 +2576,10 @@ export const ru = {
     listOptions: "Параметры списка",
     filterTitle: "Фильтр: {{label}}",
     sortTitle: "Сортировка: {{label}}",
-    previewList: "Список с превью",
+    viewTitle: "Вид: {{label}}",
+    previewList: "Карточки с превью",
     compactList: "Компактный список",
+    showDescription: "Показывать описание",
     emptyTrashTitle: "Очистить корзину. Это действие нельзя отменить",
     emptyTrash: "Очистить",
     more: "Ещё",

@@ -2513,7 +2513,7 @@ export const zhCN = {
   },
   options: {
     memoDensity: {
-      preview: "预览列表",
+      preview: "摘要卡片",
       compact: "紧凑列表",
     },
     memoSort: {
@@ -2576,8 +2576,10 @@ export const zhCN = {
     listOptions: "列表选项",
     filterTitle: "筛选：{{label}}",
     sortTitle: "排序：{{label}}",
-    previewList: "预览列表",
+    viewTitle: "视图：{{label}}",
+    previewList: "摘要卡片",
     compactList: "紧凑列表",
+    showDescription: "显示描述",
     emptyTrashTitle: "清空回收站，不可恢复",
     emptyTrash: "清空",
     more: "更多",
