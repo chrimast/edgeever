@@ -67,6 +67,32 @@ export const de = {
     "checkbox": "Kontrollkästchen",
     "date": "Datum"
   },
+  "whiteboard": {
+    "name": "Whiteboard",
+    "menuLabel": "Whiteboard (Excalidraw)",
+    "title": "Whiteboard-Titel",
+    "back": "Zurück zu Notizen",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert",
+    "unsaved": "Ungespeichert",
+    "readOnly": "Schreibgeschützt",
+    "loading": "Whiteboard wird geladen…",
+    "offline": "Verbinde dich wieder, um Whiteboard-Dateien zu speichern. Deine aktuelle Zeichenfläche bleibt erhalten.",
+    "conflict": "Dieses Whiteboard wurde anderswo aktualisiert. Vor dem Speichern neu laden.",
+    "reload": "Neu laden",
+    "error": "Whiteboard-Aktion fehlgeschlagen. Bitte erneut versuchen.",
+    "loadError": "Whiteboard-Szene konnte nicht geladen werden.",
+    "exportPng": "PNG exportieren",
+    "exportSvg": "SVG exportieren",
+    "exportFile": ".excalidraw exportieren",
+    "importFile": ".excalidraw importieren",
+    "copyImage": "Bild kopieren",
+    "copied": "Bild in die Zwischenablage kopiert",
+    "copyFailed": "Bild konnte nicht kopiert werden. Nutze PNG exportieren.",
+    "emptyCanvas": "Die Zeichenfläche ist leer. Zeichne zuerst etwas.",
+    "downloadSource": "Originalquelle herunterladen"
+  },
   "poster": {
     "design": {
       "downloadSource": "Originalquelle herunterladen",
@@ -2704,7 +2730,9 @@ export const de = {
     },
     "memoSort": {
       "updatedDesc": "Kürzlich aktualisiert",
+      "updatedAsc": "Älteste Aktualisierung",
       "createdDesc": "Erstellungszeit",
+      "createdAsc": "Älteste zuerst",
       "titleAsc": "Titel A–Z",
       "titleDesc": "Titel Z–A"
     },
@@ -4061,6 +4089,7 @@ export const de = {
     "descriptionPlaceholder": "Beschreiben Sie kurz, wann und wie diese Vorlage verwendet werden soll",
     "noteTitle": "Standardmäßiger Notiztitel",
     "noteTitlePlaceholder": "z. B. [Wöchentlich] Unbenannte Notiz (leer lassen, um Vorlagennamen zu verwenden)",
+    "titleVariablesHint": "Unterstützte Variablen: {{date}}, {{date:YYYY/MM/DD}}, {{time}}, {{weekday}}, {{title}}, {{周次}}",
     "tags": "Voreingestellte Tags",
     "tagsPlaceholder": "z. B. Arbeit, Zusammenfassung (durch Kommas getrennt)",
     "content": "Markdown-Inhalt der Vorlage",
