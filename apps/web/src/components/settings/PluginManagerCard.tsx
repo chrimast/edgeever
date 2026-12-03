@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import type { EdgeEverPluginHost, InstalledExtension, RegisteredPluginCommand } from "@/lib/plugins/plugin-host";
 import { PluginCatalogCard } from "@/components/plugins/PluginCatalogCard";
@@ -380,6 +381,13 @@ export const PluginManagerCard = ({
     queryFn: () => loadDisplayPluginMarketplace({ refreshCommunity: false }),
     staleTime: 5 * 60_000,
   });
+  const statsQuery = useQuery({
+    queryKey: ["plugin-marketplace-stats", "v1"],
+    queryFn: () => loadPluginMarketplaceStats(),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  const pluginStats = statsQuery.data ?? {};
   useEffect(() => {
     let active = true;
     void loadDisplayPluginMarketplace({ refreshCommunity: true }).then((next) => {
@@ -464,6 +472,9 @@ export const PluginManagerCard = ({
     const next = await loadDisplayPluginMarketplace({ refreshCommunity: true, refreshOfficial: true });
     if (next.revocations.length > 0) await host.enforceRevocations(next.revocations).catch(() => undefined);
     queryClient.setQueryData(["plugin-marketplace", "v2"], next);
+    if (Object.keys(nextStats).length > 0) {
+      queryClient.setQueryData(["plugin-marketplace-stats", "v1"], nextStats);
+    }
     return next;
   };
 
@@ -742,6 +753,7 @@ export const PluginManagerCard = ({
               <PluginCatalogCard
                 key={item.id}
                 item={item}
+                stats={pluginStats[item.id]}
                 update={updateQuery.data?.updates.find((update) => update.pluginId === item.id)}
                 pendingId={pendingId}
                 onOpenPlugin={onOpenPlugin}

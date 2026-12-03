@@ -13,6 +13,7 @@ import type { MarketplaceRevocation } from "@edgeever/plugin-api";
 
 export const PluginCatalogCard = ({
   item,
+  stats,
   update,
   pendingId,
   onOpenPlugin,
@@ -20,6 +21,7 @@ export const PluginCatalogCard = ({
   revocation,
 }: {
   item: PluginCatalogItem;
+  stats?: PluginStatsEntry;
   update?: PluginUpdateInfo;
   pendingId: string | null;
   revocation?: MarketplaceRevocation;
