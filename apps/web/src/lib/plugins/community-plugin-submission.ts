@@ -75,10 +75,15 @@ export const precheckCommunityPluginSubmission = async (
   if (!coordinates) {
     throw new Error("Enter a public GitHub repository URL such as https://github.com/owner/repository.");
   }
-  const repository = await loadGithubRepositoryManifest(coordinates.repositoryUrl);
+  const request = options.request ?? window.fetch.bind(window);
+  const repository = await loadGithubRepositoryManifest(coordinates.repositoryUrl, request);
   // Community submission validates theme tokens strictly so typos are caught before publication.
   parseExtensionManifest(JSON.parse(repository.manifestText) as unknown, { strictThemeTokens: true });
-  const downloaded = await downloadGithubExtension(coordinates.repositoryUrl);
+  const downloaded = await downloadGithubExtension(
+    coordinates.repositoryUrl,
+    request,
+    options.downloadAssetBytes,
+  );
   if (isReservedMarketplacePluginId(downloaded.manifest.id)) {
     throw new Error("Plugin ids under org.edgeever are reserved for EdgeEver.");
   }
