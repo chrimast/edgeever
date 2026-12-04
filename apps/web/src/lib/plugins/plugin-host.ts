@@ -35,6 +35,7 @@ import {
   type ThemeManifest,
 } from "@edgeever/plugin-api";
 import { applyExtensionThemeToRoot, themeStatesEqual } from "./theme-runtime";
+import { createClientUuid } from "@/lib/client-id";
 import { markdownToDoc, projectLegacyTableDocument, type MemoDetail } from "@edgeever/shared";
 import {
   structuredEditToken, pluginNoteKind, assertPluginMarkdownNote, assertStructuredRevision, pluginDiagram, pluginTable,
@@ -576,7 +577,7 @@ export class EdgeEverPluginHost {
     if (revocations.size === 0) return [] as string[];
 
     const disabledIds: string[] = [];
-    for (const extension of [...this.extensions]) {
+    for (const extension of this.extensions.slice()) {
       const extensionId = extension.manifest.id;
       const revocation = revocations.get(extensionId);
       if (!revocation) continue;
@@ -1743,7 +1744,7 @@ export class EdgeEverPluginHost {
           }
           const data = normalizePanelState(input.data);
           const embed: PluginEmbedInstance = {
-            id: `embed_${crypto.randomUUID().replace(/-/g, "")}`,
+            id: `embed_${createClientUuid().replace(/-/g, "")}`,
             pluginId: manifest.id,
             type,
             resourceId,

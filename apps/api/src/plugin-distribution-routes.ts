@@ -1,6 +1,10 @@
 import type { Hono } from "hono";
 import type { AppEnv } from "./api-context";
-import { fetchCommunityRegistryRelease, resolveCommunityRegistryUrl } from "./community-registry-proxy";
+import {
+  fetchCommunityPluginStats,
+  fetchCommunityRegistryRelease,
+  resolveCommunityRegistryUrl,
+} from "./community-registry-proxy";
 import { apiError, badRequest, notFound } from "./http-errors";
 
 const GITHUB_API_VERSION = "2022-11-28";
