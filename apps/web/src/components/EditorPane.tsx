@@ -1,6 +1,7 @@
 import { autoUpdate } from "@floating-ui/react-dom";
 import { AI_ASSISTANT_LAUNCHER_POSITION } from "@/lib/ai-assistant-launcher";
 import { editorClipboardTextSerializer } from "@/lib/editor-clipboard";
+import { normalizeWheelDelta } from "@/lib/editor-outline";
 import { useRef, useState, useEffect, useLayoutEffect, useCallback, useMemo, lazy, Suspense, type CSSProperties, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
@@ -34,6 +35,7 @@ import {
   ClipboardType,
   Lock,
   LockOpen,
+  Plug,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EditorTableContextMenu } from "@/components/EditorTableContextMenu";
@@ -111,6 +113,7 @@ const ShareNoteImageDialog = lazy(() => import("./dialogs/ShareNoteImageDialog")
 const RevisionHistoryDialog = lazy(() => import("./dialogs/RevisionHistoryDialog").then((module) => ({ default: module.RevisionHistoryDialog })));
 
 const ShareMemoDialog = lazy(() => import("./dialogs/ShareMemoDialog").then((module) => ({ default: module.ShareMemoDialog })));
+const ConnectorPushDialog = lazy(() => import("./ConnectorPushDialog").then((module) => ({ default: module.ConnectorPushDialog })));
 
 const MarkdownSourceEditor = lazy(() =>
   import("./editor/MarkdownSourceEditor").then((module) => ({
@@ -400,6 +403,9 @@ type EditorPaneProps = {
   pluginNavigationRequest?: { id: number; noteId: string; search: string } | null;
   onOpenExecutionCenter: () => void;
   demoMode?: boolean;
+  readOnly?: boolean;
+  sharedOwnerLabel?: string | null;
+  sharedNotebookName?: string | null;
 };
 
 type RichEditorPaneProps = EditorPaneProps & {
@@ -408,7 +414,7 @@ type RichEditorPaneProps = EditorPaneProps & {
 
 export const EditorPane = (props: EditorPaneProps) => {
   const { t } = useTranslation();
-  const readOnly = props.isTrashView || Boolean(props.memo?.isDeleted);
+  const readOnly = Boolean(props.readOnly) || props.isTrashView || Boolean(props.memo?.isDeleted);
   const { editingActive, requestEdit } = useStandaloneMobileEditor({
     memoId: props.memo?.id ?? null,
     mobileDefaultEditMemoId: props.mobileDefaultEditMemoId,
@@ -446,6 +452,9 @@ const RichEditorPane = ({
   preserveUnsavedContentFromMemoId: _preserveUnsavedContentFromMemoId,
   saveBlocked: _saveBlocked = false,
   isTrashView,
+  readOnly: readOnlyProp = false,
+  sharedOwnerLabel = null,
+  sharedNotebookName = null,
   notebooks,
   isLoading,
   contentSearchQuery = "",
@@ -547,6 +556,13 @@ const RichEditorPane = ({
   const [noteLinkPickerOpen, setNoteLinkPickerOpen] = useState(false);
   const [noteLinkQuery, setNoteLinkQuery] = useState("");
   const [noteLinkHintPosition, setNoteLinkHintPosition] = useState<NoteLinkHintPosition | null>(null);
+  const noteLinkHintVisibleRef = useRef(false);
+  noteLinkHintVisibleRef.current = noteLinkHintPosition !== null;
+  const clearNoteLinkHint = useCallback(() => {
+    if (noteLinkHintVisibleRef.current) {
+      setNoteLinkHintPosition(null);
+    }
+  }, []);
   const [externalLinkDialogOpen, setExternalLinkDialogOpen] = useState(false);
   const [externalLinkDraft, setExternalLinkDraft] = useState<{ href: string; text: string; showTextField: boolean; canRemove: boolean }>({
     href: "",
@@ -658,13 +674,33 @@ const RichEditorPane = ({
     const container = aiLauncher.offsetParent;
     if (!(container instanceof HTMLElement)) return;
     // Follow the visible content edge, excluding the outline's scrollbar and
-    // inner padding. Frame tracking also covers the reading-gutter transition.
-    return autoUpdate(outlineContent, aiLauncher, () => {
+    // inner padding, without polling every animation frame during scroll/idle.
+    let lastRight: string | null = null;
+    const syncRight = () => {
       const contentRight = outlineContent.getBoundingClientRect().right
         - Number.parseFloat(getComputedStyle(outlineContent).paddingRight || "0");
-      aiLauncher.style.right = `${container.getBoundingClientRect().right - contentRight}px`;
-    }, { animationFrame: true });
-  }, [outlineContent, aiLauncher]);
+      const nextRight = `${Math.round((container.getBoundingClientRect().right - contentRight) * 100) / 100}px`;
+      if (nextRight !== lastRight) {
+        lastRight = nextRight;
+        aiLauncher.style.right = nextRight;
+      }
+    };
+    const stopAutoUpdate = autoUpdate(outlineContent, aiLauncher, syncRight, {
+      ancestorScroll: false,
+      ancestorResize: true,
+      elementResize: true,
+      layoutShift: false,
+    });
+    const containerObserver = new ResizeObserver(syncRight);
+    containerObserver.observe(container);
+    const scrollElement = editorScrollContainer;
+    scrollElement?.addEventListener("transitionend", syncRight);
+    return () => {
+      stopAutoUpdate();
+      containerObserver.disconnect();
+      scrollElement?.removeEventListener("transitionend", syncRight);
+    };
+  }, [outlineContent, aiLauncher, editorScrollContainer]);
   useLayoutEffect(() => {
     if (!outlineContent) aiLauncher?.style.removeProperty("right");
   }, [outlineContent, aiLauncher]);
@@ -689,8 +725,9 @@ const RichEditorPane = ({
     setEditorScrollContainer(element);
   }, []);
   const notebookOptions = useMemo(() => getNotebookMoveOptions(notebooks), [notebooks]);
-  const notebookName = notebookOptions.find((notebook) => notebook.id === memo?.notebookId)?.name;
-  const readOnly = isTrashView || Boolean(memo?.isDeleted);
+  const notebookName = sharedNotebookName ?? notebookOptions.find((notebook) => notebook.id === memo?.notebookId)?.name;
+  const isTrashReadOnly = isTrashView || Boolean(memo?.isDeleted);
+  const readOnly = Boolean(readOnlyProp) || isTrashReadOnly;
   const shareMemoId = memo && !readOnly && !isLocalMemoId(memo.id) ? memo.id : null;
   const shareStatusQuery = useQuery({
     queryKey: memoShareQueryKey(shareMemoId ?? ""),
@@ -1931,7 +1968,7 @@ const RichEditorPane = ({
 
     const href = hover.link.getAttribute("href") || "";
     cancelResourceMenuHide();
-    setNoteLinkHintPosition(null);
+    clearNoteLinkHint();
     showResourceMenu({
       kind: "attachment",
       element: hover.toolbar ?? undefined,
@@ -1941,13 +1978,18 @@ const RichEditorPane = ({
       position: hover.toolbar ? { left: 0, top: 0, placement: "above" } : getNoteLinkHintPosition(hover.link),
     });
     return true;
-  }, [cancelResourceMenuHide, isMobileViewport, showResourceMenu]);
+  }, [cancelResourceMenuHide, clearNoteLinkHint, isMobileViewport, showResourceMenu]);
 
   const showEditorLinkOpenHint = useCallback((target: EventTarget | null) => {
     const link = getEditorNavigableLinkFromEventTarget(target);
-    const href = link?.getAttribute("href");
+    if (!link) {
+      clearNoteLinkHint();
+      return;
+    }
+
+    const href = link.getAttribute("href");
     if (parseMemoLinkHref(href) || parseHeadingAnchorHref(href)) {
-      setNoteLinkHintPosition(null);
+      clearNoteLinkHint();
       return;
     }
 
@@ -1955,12 +1997,8 @@ const RichEditorPane = ({
       return;
     }
 
-    if (link) {
-      setNoteLinkHintPosition(getNoteLinkHintPosition(link));
-    } else {
-      setNoteLinkHintPosition(null);
-    }
-  }, [editor?.isEditable, editorLinkOpenMode, isMobileViewport]);
+    setNoteLinkHintPosition(getNoteLinkHintPosition(link));
+  }, [clearNoteLinkHint, editor?.isEditable, editorLinkOpenMode, isMobileViewport]);
 
   const handleEditorMouseOver = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
     if (showAttachmentMenu(event.target)) return;
@@ -1979,8 +2017,8 @@ const RichEditorPane = ({
     if (!link || (event.relatedTarget instanceof Node && link.contains(event.relatedTarget))) {
       return;
     }
-    setNoteLinkHintPosition(null);
-  }, [scheduleResourceMenuHide]);
+    clearNoteLinkHint();
+  }, [clearNoteLinkHint, scheduleResourceMenuHide]);
 
   const handleEditorClickCapture = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
     const noteLink = getNoteLinkFromEventTarget(event.target);
@@ -3433,9 +3471,11 @@ const RichEditorPane = ({
     return () => onRegisterPendingSave(null);
   }, [onRegisterPendingSave]);
 
+  const [connectorPushOpen, setConnectorPushOpen] = useState(false);
   const editorShortcutBlocked = Boolean(
     historyOpen ||
       shareOpen ||
+      connectorPushOpen ||
       mobileNotebookSheetOpen ||
       noteLinkPickerOpen ||
       externalLinkDialogOpen ||
@@ -4642,23 +4682,37 @@ const RichEditorPane = ({
                   <Copy className="h-4 w-4 text-slate-500" />
                   {t(isLocalMemoId(memo.id) ? "editor.copyNoteIdAfterSync" : "editor.copyNoteId")}
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="flex h-9 w-full items-center gap-2 px-3 text-left text-xs text-slate-700 hover:bg-slate-50 cursor-pointer outline-none"
-                  onClick={openNoteReplace}
-                  disabled={effectiveReadOnly}
-                >
-                  <ReplaceAll className="h-4 w-4 text-slate-500" />
-                  {t("editor.replaceCurrentMemo")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="flex h-9 w-full items-center gap-2 px-3 text-left text-xs text-slate-700 hover:bg-slate-50 cursor-pointer outline-none"
-                  onClick={() => {
-                    setHistoryOpen(true);
-                  }}
-                >
-                  <History className="h-4 w-4 text-slate-500" />
-                  {t("editor.versionHistory")}
-                </DropdownMenuItem>
+                {!readOnly && (
+                  <>
+                    <DropdownMenuItem
+                      className="flex h-9 w-full items-center gap-2 px-3 text-left text-xs text-slate-700 hover:bg-slate-50 cursor-pointer outline-none"
+                      onClick={openNoteReplace}
+                      disabled={effectiveReadOnly}
+                    >
+                      <ReplaceAll className="h-4 w-4 text-slate-500" />
+                      {t("editor.replaceCurrentMemo")}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="flex h-9 w-full items-center gap-2 px-3 text-left text-xs text-slate-700 hover:bg-slate-50 cursor-pointer outline-none"
+                      onClick={() => {
+                        setHistoryOpen(true);
+                      }}
+                    >
+                      <History className="h-4 w-4 text-slate-500" />
+                      {t("editor.versionHistory")}
+                    </DropdownMenuItem>
+                  </>
+                )}
+                {!readOnly && (
+                  <DropdownMenuItem
+                    className="flex h-9 w-full items-center gap-2 px-3 text-left text-xs text-slate-700 hover:bg-slate-50 cursor-pointer outline-none"
+                    disabled={isLocalMemoId(memo.id)}
+                    onClick={() => setConnectorPushOpen(true)}
+                  >
+                    <Plug className="h-4 w-4 text-slate-500" />
+                    {t("connectors.pushMenuAction")}
+                  </DropdownMenuItem>
+                )}
                 {!readOnly && (
                   <DropdownMenuItem
                     className={cn(
@@ -4728,7 +4782,7 @@ const RichEditorPane = ({
                   <ImageIcon className="h-4 w-4 text-slate-500" />
                   {t("editor.imageShare.action")}
                 </DropdownMenuItem>
-                {readOnly ? (
+                {isTrashReadOnly ? (
                   <>
                     <DropdownMenuItem
                       className="flex h-9 w-full items-center gap-2 px-3 text-left text-xs text-slate-700 hover:bg-slate-50 cursor-pointer outline-none"
@@ -4746,7 +4800,7 @@ const RichEditorPane = ({
                       {t("editor.deleteForever")}
                     </DropdownMenuItem>
                   </>
-                ) : (
+                ) : !readOnly ? (
                   <>
                     <DropdownMenuItem
                       className="flex h-9 w-full items-center gap-2 px-3 text-left text-xs text-slate-700 hover:bg-slate-50 cursor-pointer outline-none"
@@ -4766,7 +4820,7 @@ const RichEditorPane = ({
                       {t("editor.deleteMemo")}
                     </DropdownMenuItem>
                   </>
-                )}
+                ) : null}
                 </>
               )}
             />
@@ -4774,6 +4828,20 @@ const RichEditorPane = ({
           </div>
         </div>
 
+        {sharedOwnerLabel && !isTrashReadOnly ? (
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-1.5 text-xs text-slate-600">
+            <span className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
+              {t("sharing.internalReadOnlyBadge")}
+            </span>
+            <span className="font-medium text-slate-800">
+              {t("sharing.sharedWithMeOwner", { owner: sharedOwnerLabel })}
+            </span>
+            {sharedNotebookName ? (
+              <span className="text-slate-500">· {sharedNotebookName}</span>
+            ) : null}
+            <span className="text-slate-500">· {t("sharing.sharedWithMeReadOnlyHint")}</span>
+          </div>
+        ) : null}
         {noteSearchOpen ? (
           <EditorNoteSearchBar
             inputRef={noteSearchInputRef}
@@ -4865,7 +4933,7 @@ const RichEditorPane = ({
             : useMarkdownSourceEditor
               // Source mode: fill the pane and scroll inside the textarea (not a 300px card).
               ? "flex flex-col overflow-hidden"
-              : "overflow-y-auto lg:[scrollbar-gutter:stable_both-edges]"
+              : "overscroll-y-contain overflow-y-auto lg:[scrollbar-gutter:stable_both-edges]"
         )}
       >
         {noteProse.customCss.trim() ? (
@@ -4885,7 +4953,7 @@ const RichEditorPane = ({
               : undefined
           }
           className={cn(
-            "flex gap-8 transition-all duration-200",
+            "flex gap-8 transition-[padding] duration-200",
             useMarkdownSourceEditor
               ? "h-full min-h-0 flex-1 items-stretch px-0 py-0"
               : cn("min-h-full items-start py-2", MEMO_EDITOR_READING_GUTTER_CLASS_NAME),
@@ -5177,6 +5245,14 @@ const RichEditorPane = ({
                 : AI_ASSISTANT_LAUNCHER_POSITION,
             )}
             aria-label={t("aiAssistant.open")}
+            onWheel={(event) => {
+              const scroller = editorScrollContainerRef.current;
+              if (!scroller) return;
+              const deltaY = normalizeWheelDelta(event.deltaY, event.deltaMode, scroller.clientHeight);
+              const deltaX = normalizeWheelDelta(event.deltaX, event.deltaMode, scroller.clientWidth);
+              if (deltaY !== 0) scroller.scrollTop += deltaY;
+              if (deltaX !== 0) scroller.scrollLeft += deltaX;
+            }}
             onClick={openAiAssistant}
           >
             <Sparkles className="size-5" strokeWidth={1.75} />
@@ -5231,6 +5307,18 @@ const RichEditorPane = ({
       {shareOpen && (
         <Suspense fallback={<DeferredToolLoading />}>
           <ShareMemoDialog memoId={memo.id} open={shareOpen} onOpenChange={setShareOpen} />
+        </Suspense>
+      )}
+      {connectorPushOpen && (
+        <Suspense fallback={<DeferredToolLoading />}>
+          <ConnectorPushDialog
+            open={connectorPushOpen}
+            onOpenChange={setConnectorPushOpen}
+            memoId={memo.id}
+            title={title || memo.title || "Untitled"}
+            markdown={memo.contentMarkdown}
+            tags={memo.tags}
+          />
         </Suspense>
       )}
 
