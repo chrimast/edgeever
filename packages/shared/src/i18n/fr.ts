@@ -2910,6 +2910,7 @@ export const fr = {
     title: "Gestionnaire de pièces jointes",
     fileCount: "{{count}} fichiers",
     imageCount: "{{count}} images",
+    showingRecentCount: "{{count}} les plus récents affichés",
     filters: {
       all: "Tous",
       image: "Images",
@@ -3643,6 +3644,9 @@ export const fr = {
     codeBlock: "Bloc de code",
     copyCode: "Copier le code",
     copyCodeLineHint: "{{shortcut}} copie la ligne active",
+    codeBlockActions: "Actions du bloc de code",
+    syncCodeLanguageAll: "Appliquer le langage à tous les blocs de code",
+    syncCodeLanguagePlaintext: "Appliquer le langage aux blocs de texte brut uniquement",
     codeCopied: "Copié",
     codeCopyFailed: "Échec de la copie",
     codeLanguage: "Langage du code",

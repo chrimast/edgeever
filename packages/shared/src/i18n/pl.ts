@@ -2713,6 +2713,7 @@ export const pl = {
     title: "Menedżer załączników",
     fileCount: "Pliki: {{count}}",
     imageCount: "Obrazy: {{count}}",
+    showingRecentCount: "Wyświetlono najnowsze: {{count}}",
     filters: {
       all: "Wszystkie",
       image: "Obrazy",
@@ -3447,6 +3448,9 @@ export const pl = {
     codeBlock: "Blok kodu",
     copyCode: "Kopiuj kod",
     copyCodeLineHint: "{{shortcut}} kopiuje bieżący wiersz",
+    codeBlockActions: "Akcje bloku kodu",
+    syncCodeLanguageAll: "Zastosuj język do wszystkich bloków kodu",
+    syncCodeLanguagePlaintext: "Zastosuj język tylko do bloków zwykłego tekstu",
     codeCopied: "Skopiowano",
     codeCopyFailed: "Nie udało się skopiować",
     codeLanguage: "Język kodu",

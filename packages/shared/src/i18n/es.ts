@@ -2910,6 +2910,7 @@ export const es = {
     "title": "Gestor de archivos adjuntos",
     "fileCount": "{{count}} archivos",
     "imageCount": "{{count}} imágenes",
+    "showingRecentCount": "Mostrando los últimos {{count}}",
     "filters": {
       "all": "Todos",
       "image": "Imágenes",
@@ -3643,6 +3644,9 @@ export const es = {
     "codeBlock": "Bloque de código",
     "copyCode": "Copiar código",
     "copyCodeLineHint": "{{shortcut}} copia la línea actual",
+    "codeBlockActions": "Acciones del bloque de código",
+    "syncCodeLanguageAll": "Aplicar idioma a todos los bloques de código",
+    "syncCodeLanguagePlaintext": "Aplicar idioma solo a los bloques de texto plano",
     "codeCopied": "Copiado",
     "codeCopyFailed": "Error al copiar",
     "codeLanguage": "Lenguaje de programación",

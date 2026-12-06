@@ -2724,6 +2724,7 @@ export const zhTW = {
     title: "附件管理",
     fileCount: "{{count}} 檔案",
     imageCount: "{{count}} 圖片",
+    showingRecentCount: "僅顯示最近 {{count}} 筆",
     filters: {
       all: "全部",
       image: "圖片",
@@ -3457,6 +3458,9 @@ export const zhTW = {
     codeBlock: "程式碼塊",
     copyCode: "複製程式碼",
     copyCodeLineHint: "{{shortcut}} 複製游標所在行",
+    codeBlockActions: "程式碼區塊操作",
+    syncCodeLanguageAll: "套用語言到本筆記全部程式碼區塊",
+    syncCodeLanguagePlaintext: "僅套用到純文字程式碼區塊",
     codeCopied: "已複製",
     codeCopyFailed: "複製失敗",
     codeLanguage: "程式碼語言",

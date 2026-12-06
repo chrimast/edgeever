@@ -2724,6 +2724,7 @@ export const ru = {
     title: "Менеджер вложений",
     fileCount: "Файлов: {{count}}",
     imageCount: "Изображений: {{count}}",
+    showingRecentCount: "Показаны последние: {{count}}",
     filters: {
       all: "Все",
       image: "Изображения",
@@ -3458,6 +3459,9 @@ export const ru = {
     codeBlock: "Блок кода",
     copyCode: "Копировать код",
     copyCodeLineHint: "{{shortcut}} копирует текущую строку",
+    codeBlockActions: "Действия с блоком кода",
+    syncCodeLanguageAll: "Применить язык ко всем блокам кода",
+    syncCodeLanguagePlaintext: "Применить язык только к блокам обычного текста",
     codeCopied: "Скопировано",
     codeCopyFailed: "Не удалось скопировать",
     codeLanguage: "Язык кода",

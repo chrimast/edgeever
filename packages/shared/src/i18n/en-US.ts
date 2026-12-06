@@ -2705,6 +2705,7 @@ export const enUS = {
     title: "Attachment manager",
     fileCount: "{{count}} files",
     imageCount: "{{count}} images",
+    showingRecentCount: "Showing latest {{count}}",
     filters: {
       all: "All",
       image: "Images",
@@ -3440,6 +3441,9 @@ export const enUS = {
     codeBlock: "Code block",
     copyCode: "Copy code",
     copyCodeLineHint: "{{shortcut}} copies the current line",
+    codeBlockActions: "Code block actions",
+    syncCodeLanguageAll: "Apply language to all code blocks",
+    syncCodeLanguagePlaintext: "Apply language to plain text blocks only",
     codeCopied: "Copied",
     codeCopyFailed: "Copy failed",
     codeLanguage: "Code language",

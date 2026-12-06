@@ -2724,6 +2724,7 @@ export const zhCN = {
     title: "附件管理",
     fileCount: "{{count}} 文件",
     imageCount: "{{count}} 图片",
+    showingRecentCount: "仅显示最近 {{count}} 条",
     filters: {
       all: "全部",
       image: "图片",
@@ -3457,6 +3458,9 @@ export const zhCN = {
     codeBlock: "代码块",
     copyCode: "复制代码",
     copyCodeLineHint: "{{shortcut}} 复制光标所在行",
+    codeBlockActions: "代码块操作",
+    syncCodeLanguageAll: "应用语言到本笔记全部代码块",
+    syncCodeLanguagePlaintext: "仅应用到纯文本代码块",
     codeCopied: "已复制",
     codeCopyFailed: "复制失败",
     codeLanguage: "代码语言",

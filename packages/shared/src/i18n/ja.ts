@@ -2713,6 +2713,7 @@ export const ja = {
     title: "添付マネージャー",
     fileCount: "{{count}} ファイル",
     imageCount: "{{count}} 画像",
+    showingRecentCount: "最新 {{count}} 件を表示",
     filters: {
       all: "すべて",
       image: "画像",
@@ -3447,6 +3448,9 @@ export const ja = {
     codeBlock: "コードブロック",
     copyCode: "コードをコピー",
     copyCodeLineHint: "{{shortcut}} でカーソル行をコピー",
+    codeBlockActions: "コードブロックの操作",
+    syncCodeLanguageAll: "このノートのすべてのコードブロックに言語を適用",
+    syncCodeLanguagePlaintext: "プレーンテキストブロックのみに言語を適用",
     codeCopied: "コピーしました",
     codeCopyFailed: "コピーに失敗",
     codeLanguage: "コード言語",
