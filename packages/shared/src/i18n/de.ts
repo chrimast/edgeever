@@ -1,4 +1,4 @@
-import { noteImportDe } from "./note-import";
+import { noteImportDe } from "./note-import/de";
 import { memoTemplateSeedTranslations } from "../memo-template-seeds";
 
 // Shared by the PWA and native mobile clients.
@@ -2361,7 +2361,6 @@ export const de = {
     "imageBuildSource": "Image-Build-Quelle",
     "containerImageSources": {
       "official-ghcr": "GitHub Container Registry (GHCR)",
-      "official-cn-mirror": "Offizieller Festlandchina-Mirror",
       "custom": "Benutzerdefiniertes Image",
       "unknown": "Unbekannt"
     },

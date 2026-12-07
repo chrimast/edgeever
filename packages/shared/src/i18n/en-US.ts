@@ -1,5 +1,5 @@
 import { errorScreensEnUS } from "./error-screens-en-US";
-import { noteImportEnUS } from "./note-import";
+import { noteImportEnUS } from "./note-import/en-US";
 import { memoTemplateSeedTranslations } from "../memo-template-seeds";
 
 // Shared by the PWA and native mobile clients.
@@ -2193,7 +2193,6 @@ export const enUS = {
     imageBuildSource: "Image build source",
     containerImageSources: {
       "official-ghcr": "GitHub Container Registry (GHCR)",
-      "official-cn-mirror": "Official mainland China mirror",
       custom: "Custom image",
       unknown: "Unknown",
     },

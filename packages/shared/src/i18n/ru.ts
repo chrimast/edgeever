@@ -1,4 +1,4 @@
-import { noteImportRu } from "./note-import";
+import { noteImportRu } from "./note-import/ru";
 import { memoTemplateSeedTranslations } from "../memo-template-seeds";
 
 // Shared by the PWA and native mobile clients.
@@ -2212,7 +2212,6 @@ export const ru = {
     imageBuildSource: "Источник сборки образа",
     containerImageSources: {
       "official-ghcr": "GitHub Container Registry (GHCR)",
-      "official-cn-mirror": "Официальное зеркало для материкового Китая",
       custom: "Пользовательский образ",
       unknown: "Неизвестно",
     },

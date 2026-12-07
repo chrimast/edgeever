@@ -1,4 +1,4 @@
-import { noteImportZhTW } from "./note-import";
+import { noteImportZhTW } from "./note-import/zh-TW";
 import { memoTemplateSeedTranslations } from "../memo-template-seeds";
 
 // Shared by the PWA and native mobile clients.
@@ -2212,7 +2212,6 @@ export const zhTW = {
     imageBuildSource: "映象構建來源",
     containerImageSources: {
       "official-ghcr": "GitHub Container Registry（GHCR）",
-      "official-cn-mirror": "中國大陸官方映象",
       custom: "自定義映象",
       unknown: "未知",
     },

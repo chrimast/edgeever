@@ -1,4 +1,4 @@
-import { noteImportJa } from "./note-import";
+import { noteImportJa } from "./note-import/ja";
 import { memoTemplateSeedTranslations } from "../memo-template-seeds";
 
 // Shared by the PWA and native mobile clients.
@@ -2201,7 +2201,6 @@ export const ja = {
     imageBuildSource: "イメージのビルド元",
     containerImageSources: {
       "official-ghcr": "GitHub Container Registry (GHCR)",
-      "official-cn-mirror": "中国本土向け公式ミラー",
       custom: "カスタムイメージ",
       unknown: "不明",
     },
