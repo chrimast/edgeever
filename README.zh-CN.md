@@ -141,7 +141,7 @@ Cloudflare 在线部署可以选择以下两种方式之一：
 
 请严格按以下顺序，在网页端完成 7 步配置：
 
-1. **Fork 仓库**：在 GitHub 点击右上角 **Fork**，将项目 Fork 到您的个人账户下。
+1. **Fork 仓库**：在 GitHub 点击右上角 **Fork**，将项目 Fork 到您的个人账户下（也欢迎顺手点个 **Star**，方便后续找回官方仓库查看更新）。
 2. **创建 Cloudflare 资源**：创建 D1 `edgeever` 与 R2 `edgeever-resources`。
 3. **创建 Worker**：在 Cloudflare Workers & Pages 中打开 Create application，选择「Start with Hello World!」，创建并部署名为 `edgeever` 的占位 Worker。此时暂不连接 Git 仓库。
 4. **设置管理员密码**：在该 Worker 的 Settings → Variables and Secrets 中，选择 Secret 类型，添加 `EDGE_EVER_AUTH_PASSWORD` 并点击 Deploy。值为您指定的登录密码，建议至少 32 个字符。完成后再连接 Fork。
@@ -153,8 +153,8 @@ Cloudflare 在线部署可以选择以下两种方式之一：
 
 </details>
 
-<details>
-<summary>📌 查看 Cloudflare 部署须知（自定义域名、国内免代理加速与 R2 免费额度）</summary>
+<details open>
+<summary>📌 Cloudflare 部署须知（自定义域名、国内免代理加速与 R2 免费额度）</summary>
 
 > **域名与访问**：实例部署完成后，可以直接使用 Cloudflare 默认分配的 `*.workers.dev` 域名访问，也可以在 Worker 的 **Settings → Domains & Routes** 中绑定自己的自定义域名（强烈建议绑定自定义域名以保障国内直连稳定性并提升访问速度）。中国大陆用户若希望进一步免代理加速访问，可参考社区实践整理的 [中国大陆免代理访问加速指南](docs/china-access-acceleration.zh-CN.md)。
 >
