@@ -1,17 +1,38 @@
-import { appendTableHistory, clearTableHistory, parseTableHistory, type TableHistory, type TableHistoryContext } from "./table-history";
-export * from "./table-history";
 import { createClientUuid } from "./client-id";
-import { Base64 } from "js-base64";
+import { parseView } from "./table-codec";
 import {
-  isTableTimestamp, validFormulaShape, isTableFunction, type TableFunction, historyFunctions, formulaUnaryOps, formulaBinaryOps, engineOnlyFormulaOps,
-  applyTableRules, calculationFields, checkFormulaDependencies, checkCalculationTypes, evaluateFormula, type Formula, type TableRule,
+  applyTableRules,
+  calculationFields,
+  checkCalculationTypes,
+  isTableTimestamp,
 } from "./table-formula";
-export * from "./table-formula";
+import { isGroupableTableFieldType } from "./table-group";
+import { appendTableHistory, clearTableHistory, type TableHistoryContext } from "./table-history";
 import {
-  cleanTableSelectOptionColors,
-  type TableSelectColor,
-} from "./table-select-color";
-export * from "./table-select-color";
+  attachmentNames,
+  cleanName,
+  cleanOptions,
+  coerceDocumentCell,
+  createTableId,
+  defaultAutoFillDateValue,
+  emptyCell,
+  getTablePageField,
+  getTableViews,
+  isDateLikeFieldType,
+  isSelectLikeFieldType,
+  TABLE_FIELD_LIMIT,
+  TABLE_RECORD_LIMIT,
+  TABLE_SCHEMA_VERSION,
+  type LegacyTableDocument,
+  type TableCellValue,
+  type TableDocument,
+  type TableField,
+  type TableFilter,
+  type TableRecord,
+  type TableView,
+} from "./table-model";
+import { cleanTableSelectOptionColors } from "./table-select-color";
+import { eligibleSummaryTypesForField } from "./table-summary";
 import {
   DEFAULT_TABLE_VIEW_ID, TABLE_VIEW_SCHEMA_VERSION, TABLE_LAYOUT_SCHEMA_VERSION, TABLE_ENGINE_SCHEMA_VERSION, TABLE_VIEW_FILTER_LIMIT,
   TABLE_OPTION_LIMIT, isOptionList, isOptionListOperator, isValidTypedTableFilter, matchesTypedTableFilter, tableViewWeek, tableFilterNeedsValue,
@@ -23,6 +44,9 @@ import {
 import { eligibleSummaryTypesForField, isTableSummaryType } from "./table-summary";
 import { isGroupableTableFieldType } from "./table-group";
 
+export * from "./table-history";
+export * from "./table-formula";
+export * from "./table-select-color";
 export * from "./table-view";
 export * from "./table-capabilities";
 export * from "./table-summary";
@@ -913,9 +937,6 @@ export const applyTableView = (
   });
 };
 
-export const getTablePageField = (table: { fields: TableField[] } | null | undefined): TableField | null =>
-  table?.fields.find((field) => field.type === "text" && field.page === true) ?? null;
-
 /** Validate new configuration without making older readable documents impossible to restore. */
 export const validateTableCalculationWrite = (document: TableDocument, previous?: TableDocument | null) => {
   const config = (table: TableDocument) => JSON.stringify([table.fields, table.computed, table.rules, table.functions]);
@@ -967,6 +988,7 @@ export const addTableField = (document: TableDocument, field: TableField): Table
     delete nextField.optionColors;
   }
   if (nextField.type !== "text" || (nextField.page === true && getTablePageField(document))) delete nextField.page;
+  if (!isDateLikeFieldType(nextField.type) || nextField.autoFillNow !== true) delete nextField.autoFillNow;
   return {
     ...(field.type === "datetime" ? { ...document, schemaVersion: document.schemaVersion === TABLE_ENGINE_SCHEMA_VERSION ? TABLE_ENGINE_SCHEMA_VERSION : TABLE_LAYOUT_SCHEMA_VERSION, views: getTableViews(document) } : document),
     fields: [...document.fields, nextField],
@@ -974,7 +996,7 @@ export const addTableField = (document: TableDocument, field: TableField): Table
   };
 };
 
-export const updateTableField = (document: TableDocument, fieldId: string, patch: Partial<Pick<TableField, "name" | "type" | "options" | "optionColors">>): TableDocument => {
+export const updateTableField = (document: TableDocument, fieldId: string, patch: Partial<Pick<TableField, "name" | "type" | "options" | "optionColors" | "autoFillNow">>): TableDocument => {
   const current = document.fields.find((field) => field.id === fieldId);
   if (!current) return document;
   if (patch.type && patch.type !== current.type && calculationFields(document).has(fieldId)) {
@@ -1135,10 +1157,20 @@ const editTableRecord = (document: TableDocument, previous: TableRecord | null, 
 
 export const addTableRecord = (document: TableDocument, id = createTableId("rec"), initial: Record<string, unknown> = {}, context?: Partial<TableHistoryContext>): TableDocument => {
   if (document.records.length >= TABLE_RECORD_LIMIT || document.records.some(record => record.id === id)) return document;
+  const operation = recordOperationContext(context);
+  const parsedNow = new Date(operation.occurredAt);
+  const now = Number.isFinite(parsedNow.getTime()) ? parsedNow : new Date();
   const cells: Record<string, TableCellValue> = {};
-  for (const field of document.fields) cells[field.id] = Object.hasOwn(initial, field.id)
-    ? coerceDocumentCell(document, field, initial[field.id]) : emptyCell(field);
-  const { row, history } = editTableRecord(document, null, { id, cells }, recordOperationContext(context));
+  for (const field of document.fields) {
+    if (Object.hasOwn(initial, field.id)) {
+      cells[field.id] = coerceDocumentCell(document, field, initial[field.id]);
+    } else if (field.autoFillNow && isDateLikeFieldType(field.type) && !Object.hasOwn(document.computed ?? {}, field.id)) {
+      cells[field.id] = defaultAutoFillDateValue(field.type, now);
+    } else {
+      cells[field.id] = emptyCell(field);
+    }
+  }
+  const { row, history } = editTableRecord(document, null, { id, cells }, operation);
   return { ...document, records: [...document.records, row], ...(history ? { history } : {}) };
 };
 
@@ -1172,19 +1204,3 @@ export const replaceTableView = (document: LegacyTableDocument, view: TableView)
   ...document,
   view: parseView(view, new Set(document.fields.map((field) => field.id))),
 });
-
-export const getTableSummary = (markdown: string | null | undefined): {
-  structuredTable: boolean;
-  tablePreview?: TableSummaryPreview;
-} => {
-  const document = parseTableDocumentMetadata(markdown);
-  if (!document) return { structuredTable: false };
-  return {
-    structuredTable: true,
-    tablePreview: {
-      fieldCount: document.fields.length,
-      recordCount: document.recordCount,
-      fieldNames: document.fields.map((field) => field.name).filter(Boolean).slice(0, 4),
-    },
-  };
-};

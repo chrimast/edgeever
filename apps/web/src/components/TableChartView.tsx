@@ -1,5 +1,5 @@
-import { useId, useMemo, useState } from "react";
-import { ChartColumn, Info, PieChart, Plus, TrendingUp } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Info, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   TABLE_CHART_AGGREGATIONS,
@@ -7,24 +7,27 @@ import {
   TABLE_CHART_TYPES,
   type TableChartAggregation,
   type TableChartDateGranularity,
-  type TableChartType,
   type TableField,
-  type TableFieldType,
   type TableRecord,
-  type TableSelectColor,
-  type TableViewLayout,
 } from "@edgeever/shared";
-import { SELECT_OPTION_THEME } from "@/lib/select-option-theme";
 import {
   buildTableChartData,
-  computeChartYAxis,
   eligibleChartGroupFields,
   eligibleChartValueFields,
-  formatChartAxisValue,
   formatChartNumber,
-  type ChartBucket,
 } from "@/lib/table-chart";
 import { TableOption, TableSelect } from "./TableSelect";
+import {
+  AGGREGATION_LABEL_KEYS,
+  CHART_COLOR_CLASSES,
+  CHART_TYPE_META,
+  GRANULARITY_LABEL_KEYS,
+  formatSharePercent,
+  isDateGroupType,
+  resolveBucketColor,
+  type TableChartLayout,
+} from "./table-chart/chart-helpers";
+import { BarChartCanvas, DonutChartCanvas, LineChartCanvas } from "./table-chart/TableChartCanvases";
 import { Button } from "./ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 

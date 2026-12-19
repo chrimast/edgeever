@@ -174,8 +174,8 @@ const tableOptionColors = (value: unknown, options: readonly string[]): Record<s
 
 export const tableFieldInput = (value: unknown): TableField => {
   const input = tableObject(value, "field");
-  if (Object.keys(input).some((key) => !["name", "type", "options", "optionColors", "trackHistory"].includes(key))) {
-    throw new StructuredNoteError("invalid_params", "field must include only name, type, options, optionColors, or trackHistory", 400);
+  if (Object.keys(input).some((key) => !["name", "type", "options", "optionColors", "trackHistory", "autoFillNow"].includes(key))) {
+    throw new StructuredNoteError("invalid_params", "field must include only name, type, options, optionColors, trackHistory, or autoFillNow", 400);
   }
   const type = tableFieldType(input.type);
   const selectLike = isSelectLikeFieldType(type);
@@ -194,6 +194,7 @@ export const tableFieldInput = (value: unknown): TableField => {
     ...(options ? { options } : {}),
     ...(optionColors ? { optionColors } : {}),
     ...(input.trackHistory !== undefined ? { trackHistory: input.trackHistory } : {}),
+    ...(dateLike && input.autoFillNow === true ? { autoFillNow: true } : {}),
   };
 };
 
@@ -203,10 +204,10 @@ export const ensureUniqueTableFieldName = (document: TableDocument, name: string
   }
 };
 
-const tableFieldPatch = (current: TableField, value: unknown): Partial<Pick<TableField, "name" | "type" | "options" | "optionColors">> => {
+const tableFieldPatch = (current: TableField, value: unknown): Partial<Pick<TableField, "name" | "type" | "options" | "optionColors" | "autoFillNow">> => {
   const changes = tableObject(value, "changes");
-  if (!Object.keys(changes).length || Object.keys(changes).some((key) => !["name", "type", "options", "optionColors"].includes(key))) {
-    throw new StructuredNoteError("invalid_params", "changes must include only name, type, options, or optionColors", 400);
+  if (!Object.keys(changes).length || Object.keys(changes).some((key) => !["name", "type", "options", "optionColors", "autoFillNow"].includes(key))) {
+    throw new StructuredNoteError("invalid_params", "changes must include only name, type, options, optionColors, or autoFillNow", 400);
   }
   const type = changes.type === undefined ? current.type : tableFieldType(changes.type);
   const selectLike = isSelectLikeFieldType(type);
@@ -226,6 +227,7 @@ const tableFieldPatch = (current: TableField, value: unknown): Partial<Pick<Tabl
     ...(selectLike && changes.optionColors !== undefined
       ? { optionColors: tableOptionColors(changes.optionColors, nextOptions ?? []) ?? {} }
       : {}),
+    ...(dateLike && changes.autoFillNow !== undefined ? { autoFillNow: changes.autoFillNow } : {}),
   };
 };
 
@@ -507,12 +509,13 @@ export const applyTableSchemaOperations = (document: TableDocument, value: unkno
           working = wrapCalculationError(() => updateTableField(base, targetId, { name: nextName, type: inferred }));
         }
         if (!wasFormula) working = clearTableFieldCells(working, targetId);
-        if (working.fields.find((field) => field.id === targetId)?.trackHistory) {
+        const targetField = working.fields.find((field) => field.id === targetId);
+        if (targetField?.trackHistory || targetField?.autoFillNow) {
           working = {
             ...working,
             fields: working.fields.map((field) => {
               if (field.id !== targetId) return field;
-              const { trackHistory: _removed, ...rest } = field;
+              const { trackHistory: _removed, autoFillNow: _removedAutoFill, ...rest } = field;
               return rest;
             }),
           };

@@ -88,8 +88,9 @@ describe("application color system", () => {
     expect(globals).not.toContain("--slate-500-rgb: 100 116 139;");
     expect(contrastRatio("#24292f", "#ffffff")).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio("#737373", "#ffffff")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio("#2a3037", "#f8fafb")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio("#737373", "#f8fafb")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#2a3037", "#fcfcfd")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#737373", "#fcfcfd")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#666666", "#ebedf0")).toBeGreaterThanOrEqual(4.5);
   });
 
   test("keeps dark workspace surfaces distinct and neutral", () => {
