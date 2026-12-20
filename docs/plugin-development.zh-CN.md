@@ -81,7 +81,7 @@ EdgeEver 支持 **客户端插件（JavaScript）** 与 **无代码主题扩展�
 - 任意字段支持 `locales`（覆盖文案）与只读 `list: { title?, actionLabel?, items }`（1–100 项，弹窗展示）。
 - 宿主全权控制布局与样式，剥离任意自定义 HTML/CSS 属性。
 
-### 4. 首页工作台卡片（`ui.workbench`）
+### 4. 自定义工作台与仪表盘（`ui.sidebar` + `ui.panels`）
 
 通过 `context.ui.workbench.registerWidget(widget)` 向 `/workbench` 注册卡片、`context.ui.workbench.open()` 跳转；宿主管理排序、显隐、宽度、错误边界与停用回收。
 

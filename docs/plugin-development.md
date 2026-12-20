@@ -81,7 +81,7 @@ Authoritative TypeScript types live in `@edgeever/plugin-api` ([packages/plugin-
 - Any field supports `locales` (localized copy) and read-only `list: { title?, actionLabel?, items }` (1–100 items shown in a host popover).
 - Host owns layout and styling; custom HTML/CSS properties are stripped.
 
-### 4. Home Workbench Widgets (`ui.workbench`)
+### 4. Custom Workbenches & Dashboards (`ui.sidebar` + `ui.panels`)
 
 Register cards on `/workbench` with `context.ui.workbench.registerWidget(widget)` and navigate with `context.ui.workbench.open()`. EdgeEver owns grid ordering, visibility toggles, widths, error boundaries, and cleanup on deactivation.
 
