@@ -14,25 +14,25 @@ struct MemoDetailView: View {
 
     @State var memo: MemoDetail?
     @State private var showRevisions = false
-    @State private var memoSharePayload: MemoSharePayload?
-    @State private var imageExportSharePayload: MemoImageExportSharePayload?
-    @State private var imageExportPreviewPayload: MemoImageExportPreviewPayload?
-    @State private var imageExportDocumentPayload: MemoImageExportDocumentPayload?
-    @State private var imageExportMessage: MemoImageExportMessage?
-    @State private var imageExporting = false
-    @State private var imageFontStatus = "ready"
-    @State private var imageFontRecoveryId: String?
-    @State private var imageFontsRecovered = false
-    @State private var retryImageFonts: (() -> Void)?
-    @State private var imageExportRequestId: String?
-    @State private var imageExportBuffer = MemoImageExportBuffer()
-    @State private var imageShareOptionsOpen = false
-    @State private var imageExportIntent: MemoImageExportIntent = .share
-    @State private var error: String?
-    @State private var conflictItem: OutboxItem?
-    @State private var outboxStatus: OutboxStatus?
+    @State var memoSharePayload: MemoSharePayload?
+    @State var imageExportSharePayload: MemoImageExportSharePayload?
+    @State var imageExportPreviewPayload: MemoImageExportPreviewPayload?
+    @State var imageExportDocumentPayload: MemoImageExportDocumentPayload?
+    @State var imageExportMessage: MemoImageExportMessage?
+    @State var imageExporting = false
+    @State var imageFontStatus = "ready"
+    @State var imageFontRecoveryId: String?
+    @State var imageFontsRecovered = false
+    @State var retryImageFonts: (() -> Void)?
+    @State var imageExportRequestId: String?
+    @State var imageExportBuffer = MemoImageExportBuffer()
+    @State var imageShareOptionsOpen = false
+    @State var imageExportIntent: MemoImageExportIntent = .share
+    @State var error: String?
+    @State var conflictItem: OutboxItem?
+    @State var outboxStatus: OutboxStatus?
     @State private var isSavingStructuredTable = false
-    @State private var lastOutboxError: String?
+    @State var lastOutboxError: String?
     @State private var pinPulse = false
     @State var searchOpen = false
     @State private var titleCollapsed = false

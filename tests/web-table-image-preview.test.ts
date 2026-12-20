@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const readSource = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 describe("table image attachment actions", () => {
-  test("opens an image from its thumbnail and keeps copy and download on hover", () => {
+  test("previews an image in a lightbox modal from its thumbnail and keeps copy and download on hover", () => {
     const source = readSource("../apps/web/src/components/TableAttachmentCell.tsx");
     expect(source).toContain("const isImageAttachment = (item: TableAttachment) => item.mimeType.toLowerCase().startsWith(\"image/\");");
     expect(source).toContain("ImageViewer");

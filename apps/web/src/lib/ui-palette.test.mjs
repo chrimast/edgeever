@@ -65,12 +65,20 @@ describe("application color system", () => {
     expect(violations).toEqual([]);
   });
 
-  test("keeps the light workspace on a cool gray palette while preserving text hierarchy", () => {
-    expect(globals).toContain("--workspace-canvas: #eef1f4;");
-    expect(globals).toContain("--workspace-sidebar: #e7ebef;");
-    expect(globals).toContain("--workspace-memo-list: #f4f6f8;");
-    expect(globals).toContain("--workspace-editor: #f8fafb;");
-    expect(globals).toContain("--workspace-selection: #dde3e9;");
+  test("keeps the light workspace on a low-chroma charcoal palette while preserving text hierarchy", () => {
+    expect(globals).toContain("--workspace-canvas: #eef0f2;");
+    expect(globals).toContain("--workspace-sidebar: #ebedf0;");
+    expect(globals).toContain("--workspace-memo-list: #f5f6f7;");
+    expect(globals).toContain("--workspace-editor: #fcfcfd;");
+    expect(globals).toContain("--workspace-selection: #e4e7ea;");
+    expect(globals).toContain("--workspace-sidebar-selection: #dde0e5;");
+    expect(globals).toContain("--workspace-selection: var(--workspace-sidebar-selection);");
+    expect(globals).not.toContain("--tooltip-fg: #6b726e;");
+    // Panes step from darkest sidebar to brightest editor, and selection stays visible in each pane.
+    expect(contrastRatio("#ebedf0", "#f5f6f7")).toBeGreaterThanOrEqual(1.06);
+    expect(contrastRatio("#f5f6f7", "#fcfcfd")).toBeGreaterThanOrEqual(1.04);
+    expect(contrastRatio("#e4e7ea", "#f5f6f7")).toBeGreaterThanOrEqual(1.12);
+    expect(contrastRatio("#dde0e5", "#ebedf0")).toBeGreaterThanOrEqual(1.1);
     expect(globals).toContain("--color-workspace-canvas: var(--workspace-canvas);");
     expect(globals).toContain("--workspace-hover: color-mix(in srgb, var(--workspace-sidebar) 40%, white);");
     expect(globals).toContain(".edgeever-workspace-sidebar-footer {\n  background: var(--workspace-sidebar);");

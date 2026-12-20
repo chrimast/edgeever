@@ -675,210 +675,33 @@ function AiSidebarSession({
           onOpenNote={onOpenCompanionNote}
         />
       ) : (
-      <>
-      {error ? <p role="alert" className="shrink-0 px-3 pt-2 text-xs leading-5 text-rose-700">{error}</p> : null}
-      <Conversation key={menuThreadId} className="min-h-0 flex-1">
-        <ConversationContent className={sidebarThreadClassName}>
-          {loading && visibleCompanion ? <p role="status" className="text-sm text-slate-500">{t("common.loading")}</p> : null}
-          {!loading && !visibleTurns.length && !currentDraft ? (
-            <ConversationEmptyState
-              icon={<Sparkles className="h-6 w-6" />}
-              title={t("aiAssistant.sidebar.emptyTitle")}
-            />
-          ) : null}
-          {visibleCompanion ? threadTurns.map((turn, index) => (
-            <Fragment key={turn.id}>
-            {index === draftSlot ? draftTurn : null}
-            <div className="space-y-2" onClick={(event) => openLinkedNote(event, turn.sources)}>
-              <Message from="user">
-                <MessageContent className={sidebarUserMessageClassName}>{turn.message}</MessageContent>
-                <AttachmentChips items={turn.attachments ?? []} />
-              </Message>
-              <Message from="assistant">
-                {turn.process?.trim() ? (
-                  <Reasoning isStreaming={turn.status === "running"} className="mb-2">
-                    <ReasoningTrigger
-                      className="-ml-1 min-h-7 w-fit gap-1.5 rounded-sm px-1 py-1 text-xs leading-4 text-slate-500 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 [&_svg]:size-3"
-                      getThinkingMessage={() => t("companion.process")}
-                    />
-                    <ReasoningContent className="mt-2 text-xs leading-5">{turn.process}</ReasoningContent>
-                  </Reasoning>
-                ) : turn.status === "running" ? (
-                  <p role="status" className="flex items-center gap-2 text-xs text-slate-500">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    {t("aiAssistant.sidebar.working")}
-                  </p>
-                ) : null}
-                {turn.tools?.length ? (
-                  <ul className="space-y-1 text-xs text-slate-500">
-                    {turn.tools.map((tool) => (
-                      <li key={tool.id}>{t("aiAssistant.sidebar.toolProgress", { name: tool.name, status: tool.status })}</li>
-                    ))}
-                  </ul>
-                ) : null}
-                {turn.response ? (
-                  <AiSidebarMessage isAnimating={turn.status === "running"}>
-                    {linkedCompanionText(turn.response, turn)}
-                  </AiSidebarMessage>
-                ) : null}
-                {onOpenCompanionNote ? (
-                  <CompanionCreatedNoteLinks response={turn.response} tools={turn.tools ?? []} onOpenNote={onOpenCompanionNote} />
-                ) : null}
-                {turn.status === "interrupted" && turn.questions?.length && !running ? (
-                  <CompanionQuestionForm questions={turn.questions} busy={busy || acting} onSubmit={(answers) => resume(turn, answers)} />
-                ) : null}
-                {turn.status === "interrupted" && !turn.questions?.length && !running ? (
-                  <Button type="button" size="sm" variant="outline" disabled={busy || acting} onClick={() => resume(turn)}>
-                    {t("companion.continue")}
-                  </Button>
-                ) : null}
-                {turn.status === "failed" || turn.status === "cancelled" ? (
-                  <>
-                    <p className="text-xs text-slate-500">{t(`companion.status.${turn.status}`)}</p>
-                    {turn.status === "failed" && turnFailures[turn.id] ? <p className="text-xs leading-5 text-rose-700">{turnFailures[turn.id]}</p> : null}
-                  </>
-                ) : null}
-                {renderSelectionReply(turn.id, turn.response, turn.status)}
-                {renderActions(turn.id)}
-              </Message>
-            </div>
-            </Fragment>
-          )) : localThreadTurns.map((turn, index) => (
-            <Fragment key={turn.id}>
-            {index === draftSlot ? draftTurn : null}
-            <div className="space-y-2" onClick={(event) => openLinkedNote(event, [])}>
-              <Message from="user">
-                <MessageContent className={sidebarUserMessageClassName}>{turn.message}</MessageContent>
-                <AttachmentChips items={turn.attachments} />
-              </Message>
-              <Message from="assistant">
-                {turn.reasoning.trim() || turn.tools.length ? (
-                  <AiSidebarLocalProcess
-                    reasoning={turn.reasoning}
-                    tools={turn.tools}
-                    running={turn.status === "running"}
-                    answering={turn.response.trim().length > 0 || turn.images.length > 0}
-                  />
-                ) : turn.status === "running" ? (
-                  <p role="status" className="flex items-center gap-2 text-xs text-slate-500">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    {t("aiAssistant.sidebar.working")}
-                  </p>
-                ) : null}
-                {turn.images.length ? (
-                  <div className="flex flex-col gap-2">
-                    {turn.images.map((image, index) => (
-                      <div key={image.id} className="space-y-1">
-                        <Image
-                          alt={t("aiAssistant.sidebar.generatedImage")}
-                          base64={image.base64}
-                          className="max-h-96"
-                          mediaType={image.mediaType}
-                          uint8Array={EMPTY_IMAGE_BYTES}
-                        />
-                        <a
-                          className="inline-flex items-center gap-1 rounded px-1 py-0.5 text-xs text-slate-600 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
-                          download={`edgeever-image-${turn.id.slice(0, 8)}-${index + 1}.${image.mediaType === "image/jpeg" ? "jpg" : image.mediaType === "image/webp" ? "webp" : image.mediaType === "image/gif" ? "gif" : "png"}`}
-                          href={`data:${image.mediaType};base64,${image.base64}`}
-                        >
-                          <Download className="size-3.5" aria-hidden="true" />
-                          {t("aiAssistant.sidebar.downloadImage")}
-                        </a>
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-                {turn.response ? <AiSidebarMessage isAnimating={turn.status === "running"}>{turn.response}</AiSidebarMessage> : null}
-                {renderSelectionReply(turn.id, turn.response, turn.status)}
-                {turn.status === "failed" || turn.status === "cancelled" ? (
-                  <p className="text-xs text-slate-500">{t(`companion.status.${turn.status}`)}</p>
-                ) : null}
-              </Message>
-            </div>
-            </Fragment>
-          ))}
-          {draftSlot >= 0 && draftSlot === visibleTurns.length ? draftTurn : null}
-        </ConversationContent>
-        <ConversationScrollButton />
-      </Conversation>
-      <div className="shrink-0 space-y-2 p-3">
-        {selectionPin ? (
-          <div className="flex items-start gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2" data-selection-pin="">
-            <div className="min-w-0 flex-1">
-              <p className="line-clamp-3 whitespace-pre-wrap break-words text-xs leading-5 text-slate-700">{selectionPin.displayText || selectionPin.sentText}</p>
-              {selectionPin.truncated ? (
-                <p className="mt-1 text-xs text-slate-500">
-                  {t("aiAssistant.sidebar.selection.truncated", { count: Array.from(selectionPin.displayText || selectionPin.sentText).length })}
-                </p>
-              ) : null}
-            </div>
-            <TooltipProvider delayDuration={300}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="ghost"
-                    aria-label={t("aiAssistant.sidebar.selection.dismiss")}
-                    onClick={() => onDismissSelectionPin?.()}
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{t("aiAssistant.sidebar.selection.dismiss")}</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-        ) : null}
-        {!companionAvailable && source !== "local" ? (
-          <p className="text-xs leading-5 text-slate-500">{t("aiAssistant.sidebar.unavailable")}</p>
-        ) : null}
-        <div className="flex flex-wrap gap-1.5">
-          {SKILLS.map((skill) => (
-            <Button
-              key={skill.id}
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={running || acting}
-              onClick={() => {
-                if (runBodySkill(skill.id, "", t(`aiAssistant.sidebar.skills.${skill.id}`))) return;
-                void launch(skillPrompt(skill.id), { includeCurrentNote: true }).catch(() => undefined);
-              }}
-            >
-              {t(`aiAssistant.sidebar.skills.${skill.id}`)}
-            </Button>
-          ))}
-        </div>
-        <PromptInputProvider>
-          <SidebarComposer
-            attachments={attachments}
-            attachmentError={attachmentError}
-            busy={running}
-            locked={acting || selectionPending}
-            includeCurrentNote={includeCurrentNote}
-            currentNoteAvailable={Boolean(noteTitle?.trim() || contentMarkdown?.trim())}
-            onIncludeCurrentNoteChange={setIncludeCurrentNote}
-            placeholder={t("aiAssistant.sidebar.placeholder")}
-            onAddFiles={(files) => { void addFiles(files); }}
-            onRemoveAttachment={(id) => setAttachments((current) => current.filter((item) => item.localId !== id))}
-            onLaunch={launch}
-            onStop={() => { void stop(); }}
-            skillPrompt={skillPrompt}
-            onBodySkill={runBodySkill}
-            aiSelector={
-              <AiAgentSelector
-                source={source}
-                adapterId={localAdapterId}
-                sessionKey={localThreadId}
-                disabled={running || acting || loading}
-                onPendingChange={(pending) => {
-                  selectionPendingRef.current = pending;
-                  setSelectionPending(pending);
-                }}
-              />
-            }
-            focusToken={composerFocusToken}
+        <>
+          {error ? <p role="alert" className="shrink-0 px-3 pt-2 text-xs leading-5 text-rose-700">{error}</p> : null}
+          <AiSidebarConversationList
+            menuThreadId={menuThreadId}
+            loading={loading}
+            visibleCompanion={visibleCompanion}
+            threadTurns={threadTurns}
+            localThreadTurns={localThreadTurns}
+            visibleTurnsLength={visibleTurns.length}
+            hasCurrentDraft={Boolean(currentDraft)}
+            draftSlot={draftSlot}
+            draftTurn={draftTurn}
+            running={running}
+            busy={busy}
+            acting={acting}
+            actions={actions}
+            conflicts={conflicts}
+            turnFailures={turnFailures}
+            selectionTurnKinds={selectionTurnKinds}
+            selectionPinned={Boolean(selectionPin)}
+            onOpenLinkedNote={openLinkedNote}
+            onOpenCompanionNote={onOpenCompanionNote}
+            onResumeTurn={resume}
+            onApplyAction={(action) => void applyAction(action)}
+            onDismissAction={(action) => void dismissAction(action)}
+            onReplaceSelection={onReplaceSelection}
+            onRetranslateSelection={retranslateSelection}
           />
           <div className="shrink-0 space-y-2 p-3">
             {selectionPin ? (

@@ -5,7 +5,8 @@ import { KeyboardAvoidingView, Modal, Platform, StyleSheet, View } from "react-n
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActivityIndicator, Pencil, X } from "../components/icons";
 import { Alert, Pressable, Text } from "../components/LocalizedText";
-import LocalTiptapEditor, { type LocalTiptapEditorRef } from "../components/LocalTiptapEditor";
+import LocalTiptapEditor from "../components/LocalTiptapEditor";
+import type { LocalTiptapEditorRef } from "../components/local-tiptap/types";
 import { MobileAiAssistantModal } from "../components/MobileAiAssistantModal";
 import { MobileResourceActions } from "../components/MobileResourceActions";
 import { MobileStructuredTableView } from "../components/MobileStructuredTableView";
@@ -480,307 +481,20 @@ export const MemoDetailModal = ({
               titleCollapsed={titleCollapsed}
             />
 
-        {!isEditing && syncStatus === "conflict" && memo ? (
-          <View style={styles.conflictBanner}>
-            <Text style={styles.conflictBannerText}>
-              云端笔记已在其他标签页、设备，或离线期间被更新。可先复制本地草稿，再采用云端版本后继续编辑。
-            </Text>
-            {syncError ? <Text style={styles.conflictBannerText}>{syncError}</Text> : null}
-            <View style={styles.conflictBannerActions}>
-              <Pressable
-                accessibilityLabel="采用云端并重新加载"
-                accessibilityRole="button"
-                onPress={() => onAdoptCloudVersion(memo)}
-                style={styles.conflictBannerPrimaryButton}
-              >
-                <Text style={styles.conflictBannerPrimaryButtonText}>采用云端并重新加载</Text>
-              </Pressable>
-              <Pressable
-                accessibilityLabel="复制本地草稿"
-                accessibilityRole="button"
-                onPress={() => onCopyLocalDraft(memo)}
-                style={styles.conflictBannerSecondaryButton}
-              >
-                <Text style={styles.conflictBannerSecondaryButtonText}>复制本地草稿</Text>
-              </Pressable>
-              <Pressable
-                accessibilityLabel="查看并处理同步冲突"
-                accessibilityRole="button"
-                onPress={() => onResolveSyncConflict(memo)}
-                style={styles.conflictBannerSecondaryButton}
-              >
-                <Text style={styles.conflictBannerSecondaryButtonText}>更多</Text>
-              </Pressable>
-            </View>
-          </View>
-        ) : null}
-
-        {!isEditing && (syncStatus === "error" || syncStatus === "pending") && memo ? (
-          <View style={syncStatus === "error" ? styles.syncErrorBanner : styles.syncPendingBanner}>
-            <Text style={syncStatus === "error" ? styles.syncErrorBannerText : styles.syncPendingBannerText}>
-              {syncStatus === "error"
-                ? (syncError?.trim() || "本地改动未能上传到云端。内容仍保存在本机，可立即重试。")
-                : (syncError?.trim() || "本地改动待上传。下拉刷新或点此可立即同步。")}
-            </Text>
-            <View style={styles.conflictBannerActions}>
-              <Pressable
-                accessibilityLabel="立即同步"
-                accessibilityRole="button"
-                onPress={onRetrySync}
-                style={syncStatus === "error" ? styles.syncErrorBannerPrimaryButton : styles.syncPendingBannerPrimaryButton}
-              >
-                <Text style={styles.conflictBannerPrimaryButtonText}>立即同步</Text>
-              </Pressable>
-              {syncStatus === "error" ? (
-                <Pressable
-                  accessibilityLabel="复制本地草稿"
-                  accessibilityRole="button"
-                  onPress={() => onCopyLocalDraft(memo)}
-                  style={styles.syncErrorBannerSecondaryButton}
-                >
-                  <Text style={styles.syncErrorBannerSecondaryButtonText}>复制本地草稿</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          </View>
-        ) : null}
-
-        {isLoading ? (
-          <View style={styles.centerState}>
-            <ActivityIndicator color="#0f172a" />
-          </View>
-        ) : memo ? (
-          <View style={detailLayoutStyles.body}>
-            {isEditing ? (
-              <View style={{ paddingHorizontal: 12, paddingTop: 8 }}>
-                <TextInput
-                  autoFocus={editingSession?.initialFocus === "title"}
-                  onChangeText={(value) => {
-                    editor.setTitle(value);
-                    editor.markDirty();
-                  }}
-                  placeholder={DEFAULT_MEMO_TITLE}
-                  placeholderTextColor="#94a3b8"
-                  selectTextOnFocus={editingSession?.initialFocus === "title"}
-                  style={styles.createMemoTitleInput}
-                  value={editor.title}
-                />
-                <View style={[styles.createMemoMetaRow, styles.richStandaloneMetaRow]}>
-                  <Pressable accessibilityLabel="所在笔记本" accessibilityRole="button" onPress={() => editor.setNotebookPickerOpen(true)} style={styles.createMemoNotebookButton}>
-                    <Text numberOfLines={1} style={styles.createMemoNotebookText}>{editor.notebookLabel}</Text>
-                    <ChevronDown color="#64748b" size={14} />
-                  </Pressable>
-                  <Pressable accessibilityLabel="选择笔记标签" accessibilityRole="button" onPress={() => editor.setTagPickerOpen(true)} style={[styles.createMemoTagsButton, styles.richStandaloneTagsInput]}>
-                    <Text numberOfLines={1} style={[styles.createMemoTagsInput, !editor.tagsText && styles.createMemoTagsPlaceholder]}>
-                      {editor.tagsText || "添加标签"}
-                    </Text>
-                    <ChevronDown color="#94a3b8" size={14} />
-                  </Pressable>
-                  <SmartTagButton
-                    client={client}
-                    contentMarkdown={editor.contentMarkdown}
-                    disabled={editor.saving || editor.uploading}
-                    onChange={(nextTags) => {
-                      editor.setTagsText(nextTags.join(", "));
-                      editor.markDirty();
-                    }}
-                    selectedTags={parseTags(editor.tagsText)}
-                    title={editor.title}
-                  />
-                </View>
-                {editor.draftRestored ? <Text style={styles.richEditorDraftNotice}>已恢复上次未完成的本地草稿</Text> : null}
-                {editor.error ? <Text style={styles.richEditorInlineError}>{editor.error}</Text> : null}
-              </View>
-            ) : titleCollapsed && !searchOpen ? null : (
-            <View style={detailLayoutStyles.meta}>
-              {!memo.isDeleted && !locksRichTextEdit ? (
-                <Pressable
-                  accessibilityHint="进入编辑并聚焦标题"
-                  accessibilityLabel="编辑笔记标题"
-                  accessibilityRole="button"
-                  onPress={() => {
-                    beginEditorStartup();
-                    onRichEdit(memo, "title");
-                  }}
-                >
-                  <HighlightedMetadataText
-                    activeIndex={activeMatchIndex}
-                    matchOffset={0}
-                    matches={metadataSearchMatches.title}
-                    style={styles.detailTitle}
-                    text={memoTitle}
-                  />
-                </Pressable>
-              ) : (
-                <HighlightedMetadataText
-                  activeIndex={activeMatchIndex}
-                  matchOffset={0}
-                  matches={metadataSearchMatches.title}
-                  style={styles.detailTitle}
-                  text={memoTitle}
-                />
-              )}
-              {searchOpen || memo.isDeleted ? (
-              <View style={styles.detailMetaRow}>
-                {memo.isDeleted ? (
-                <View style={styles.detailNotebookButton}>
-                  <Text numberOfLines={1} selectable style={styles.detailNotebookName}>{notebookName}</Text>
-                  <ChevronDown color="#94a3b8" size={14} />
-                </View>
-                ) : (
-                <Pressable
-                  accessibilityHint="更改笔记所属笔记本"
-                  accessibilityLabel="所在笔记本"
-                  accessibilityRole="button"
-                  disabled={isSaving}
-                  hitSlop={8}
-                  onPress={openViewerTags}
-                  style={styles.detailNotebookButton}
-                >
-                  <Text numberOfLines={1} style={styles.detailNotebookName}>{notebookName}</Text>
-                  <ChevronDown color="#94a3b8" size={14} />
-                </Pressable>
-                )}
-                <View style={styles.detailTagsGroup}>
-                  <Tag color="#64748b" size={13} />
-                  <HighlightedMetadataText
-                    activeIndex={activeMatchIndex}
-                    matchOffset={metadataSearchMatches.title.length}
-                    matches={metadataSearchMatches.tags}
-                    style={[styles.detailTagsInline, memo.tags.length === 0 && styles.detailTagsPlaceholder]}
-                    text={memoTagsText || "添加标签，用逗号分隔"}
-                  />
-                </View>
-              </View>
-              ) : null}
-              {searchOpen ? (
-                <View style={styles.noteSearchPanel}>
-                  <Search color="#64748b" size={16} />
-                  <TextInput
-                    accessibilityLabel="在当前笔记内搜索"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    onChangeText={(value) => {
-                      setSearchQuery(value);
-                      setBodySearchMatchCount(0);
-                      setActiveMatchIndex(0);
-                    }}
-                    onSubmitEditing={() => moveSearchMatch(1)}
-                    placeholder="搜索"
-                    placeholderTextColor="#94a3b8"
-                    returnKeyType="search"
-                    style={styles.noteSearchInput}
-                    value={searchQuery}
-                  />
-                  <Text
-                    accessibilityLiveRegion="polite"
-                    style={[styles.noteSearchCount, searchQuery.trim() && searchMatchCount === 0 && styles.noteSearchCountEmpty]}
-                  >
-                    {searchMatchLabel}
-                  </Text>
-                  <Pressable
-                    accessibilityLabel="上一个搜索结果"
-                    accessibilityRole="button"
-                    disabled={searchMatchCount === 0}
-                    hitSlop={4}
-                    onPress={() => moveSearchMatch(-1)}
-                    style={[styles.noteSearchIconButton, searchMatchCount === 0 && styles.buttonDisabled]}
-                  >
-                    <ChevronUp color={searchMatchCount === 0 ? "#cbd5e1" : "#0f172a"} size={18} />
-                  </Pressable>
-                  <Pressable
-                    accessibilityLabel="下一个搜索结果"
-                    accessibilityRole="button"
-                    disabled={searchMatchCount === 0}
-                    hitSlop={4}
-                    onPress={() => moveSearchMatch(1)}
-                    style={[styles.noteSearchIconButton, searchMatchCount === 0 && styles.buttonDisabled]}
-                  >
-                    <ChevronDown color={searchMatchCount === 0 ? "#cbd5e1" : "#0f172a"} size={18} />
-                  </Pressable>
-                  <Pressable
-                    accessibilityLabel="关闭搜索"
-                    accessibilityRole="button"
-                    hitSlop={4}
-                    onPress={closeNoteSearch}
-                    style={styles.noteSearchIconButton}
-                  >
-                    <X color="#0f172a" size={16} />
-                  </Pressable>
-                </View>
-              ) : null}
-              <View style={styles.detailDivider} />
-            </View>
-            )}
-            {isStructuredTable && !isEditing && parseTableDocument(memo.contentMarkdown) ? (
-              <MobileStructuredTableView
-                contentMarkdown={memo.contentMarkdown}
-                readOnly={memo.isDeleted}
-                resolvedTheme={resolvedTheme}
-                resolvedLocale={resolvedLocale}
-                onPersist={async ({ contentMarkdown, contentJson }) => {
-                  await updateMutation.mutateAsync({
-                    memo,
-                    payload: { contentMarkdown, contentJson },
-                  });
-                }}
-              />
-            ) : baseUrl ? (
-              <LocalTiptapEditor
-                key={`${memo.id}:${viewerGeneration}`}
-                aiPromptsJson={isEditing ? editor.aiPromptsJson : undefined}
-                autoFocus={isEditing && editingSession?.initialFocus === "body"}
-                baseUrl={baseUrl}
-                content={viewerContent}
-                tableRowHeight={tableRowHeight}
-                dom={noteBodyDom}
-                initialBodyTargetJson={isEditing ? (editingSession?.initialBodyTargetJson ?? undefined) : undefined}
-                locale={resolvedLocale}
-                mode={isEditing ? "editor" : "viewer"}
-                onAiCancel={isEditing ? editor.cancelSelectionAi : undefined}
-                onAiRequest={isEditing ? editor.requestSelectionAi : undefined}
-                onChange={isEditing ? editor.persistDraft : undefined}
-                onImagePreview={isEditing ? undefined : onImagePreview}
-                onVideoPreview={isEditing ? undefined : onVideoPreview}
-                previewImageLabel={getMobileCatalog(resolvedLocale).editor.previewImage}
-                onDoublePress={isEditing || locksRichTextEdit || memo.isDeleted ? undefined : async (targetJson) => {
-                  beginEditorStartup();
-                  onRichEdit(memo, "body", targetJson ?? null);
-                }}
-                onTapPress={isEditing || locksRichTextEdit || memo.isDeleted || !tapBodyToEditEnabled ? undefined : async (targetJson) => {
-                  beginEditorStartup();
-                  onRichEdit(memo, "body", targetJson ?? null);
-                }}
-                tapToEdit={Boolean(tapBodyToEditEnabled) && !isEditing && !locksRichTextEdit && !memo.isDeleted}
-                onImageExportEvent={handleImageExportEvent}
-                onLoadResource={isEditing ? editor.loadEditorResource : loadViewerResource}
-                onPickImage={isEditing ? editor.pickAndUploadImage : undefined}
-                onReady={async () => {
-                  viewerRef.current = domViewerRef.current;
-                  setViewerReady(Boolean(viewerRef.current));
-                }}
-                onOutlineChange={isEditing || isVisualDiagram ? undefined : handleOutlineChange}
-                onReaderScroll={isEditing ? undefined : handleReaderScroll}
-                onResourcePress={isEditing ? editor.selectResource : onResourcePress}
-                onSearchResult={async (count, _index, resultQuery) => {
-                  if (resultQuery === searchQuery) {
-                    setBodySearchMatchCount(count);
-                  }
-                }}
-                ref={domViewerRef}
-                theme={resolvedTheme}
-                visualDiagramJson={isEditing ? undefined : visualDiagramJson}
-                visualDiagramNote={!isEditing && isVisualDiagram}
+            {!isEditing && memo ? (
+              <MemoDetailSyncBanners
+                memo={memo}
+                onAdoptCloudVersion={onAdoptCloudVersion}
+                onCopyLocalDraft={onCopyLocalDraft}
+                onResolveSyncConflict={onResolveSyncConflict}
+                onRetrySync={onRetrySync}
+                syncError={syncError}
+                syncStatus={syncStatus}
               />
             ) : null}
 
             {isLoading ? (
               <View style={styles.centerState}>
-                <Text style={styles.errorText}>{getMobileCatalog(resolvedLocale).mobile.memoDetail.notSignedIn}</Text>
-              </View>
-            )}
-            {!viewerReady && !(isStructuredTable && !isEditing && parseTableDocument(memo.contentMarkdown)) ? (
-              <View pointerEvents="none" style={detailLayoutStyles.viewerLoading}>
                 <ActivityIndicator color="#0f172a" />
               </View>
             ) : memo ? (
@@ -1018,167 +732,32 @@ export const MemoDetailModal = ({
                       };
                     });
                   }}
-                  style={[imageShareStyles.shareButton, (isExportingImage || !viewerReady || !imageSharePreferencesReady) && styles.buttonDisabled]}
-                >
-                  {isExportingImage ? <ActivityIndicator color="#ffffff" size="small" /> : <Share2 color="#ffffff" size={18} />}
-                  <Text style={imageShareStyles.shareButtonText}>
-                    {isExportingImage
-                      ? (imageFontStatus === "loading" ? getMobileCatalog(resolvedLocale).mobile.imageShare.loadingFont : imageExportStage === "render"
-                        ? getMobileCatalog(resolvedLocale).mobile.imageShare.rendering
-                        : imageExportStage === "transfer"
-                          ? getMobileCatalog(resolvedLocale).mobile.imageShare.savingPreview
-                          : getMobileCatalog(resolvedLocale).mobile.imageShare.preparingImage)
-                      : !viewerReady
-                      ? getMobileCatalog(resolvedLocale).mobile.imageShare.preparingNote
-                      : getMobileCatalog(resolvedLocale).mobile.imageShare.generatePreview}
-                  </Text>
-                </Pressable>
-              </View>
-              </View>
-            </Pressable>
-          </Pressable>
-          )}
-        </Modal>
-        {memo && !memo.isDeleted ? (
-          <MobileAiAssistantModal
-            memo={memo}
-            onApply={(draft, mode) => onApplyAiDraft(memo, draft, mode)}
-            onClose={() => setAiAssistantOpen(false)}
-            visible={aiAssistantOpen}
-          />
-        ) : null}
-        <Modal animationType="fade" onRequestClose={() => setImagePreview(null)} transparent visible={Boolean(imagePreview)}>
-          <View style={resourceImageStyles.previewBackdrop}>
-            {imagePreview ? (
-              <ZoomableImagePreview
-                key="workspace-note-image-preview"
-                accessibilityHint={getMobileCatalog(resolvedLocale).mobile.memoDetail.imageActionsHint}
-                accessibilityLabel={
-                  (imagePreview.images[imagePreview.index]?.alt || imagePreview.alt) ||
-                  getMobileCatalog(resolvedLocale).mobile.imageShare.preview
-                }
-                currentIndex={imagePreview.index}
-                images={imagePreview.images}
-                nextImageLabel={getMobileCatalog(resolvedLocale).mobile.memoDetail.nextImage}
-                previousImageLabel={getMobileCatalog(resolvedLocale).mobile.memoDetail.previousImage}
-                onIndexChange={(nextIndex) => {
-                  setImagePreview((previous) => {
-                    if (!previous || !previous.images[nextIndex]) return previous;
-                    const nextItem = previous.images[nextIndex];
-                    return {
-                      ...previous,
-                      alt: nextItem.alt || "",
-                      source: nextItem.source,
-                      index: nextIndex,
-                    };
-                  });
-                }}
-                onLongPress={() => {
-                  // Long-press fullscreen preview → same resource sheet as ⋯ in the note.
-                  const activeItem = imagePreview.images[imagePreview.index] ?? imagePreview;
-                  const target = getMobileImageTarget(activeItem.source, activeItem.alt);
-                  if (target) {
-                    setResourceTarget(imagePreview.diagramImage ? { ...target, diagramImage: true } : target);
-                  }
-                }}
-                renderImage={(onDimensions, resizeMultiplier) => {
-                  const activeItem = imagePreview.images[imagePreview.index] ?? imagePreview;
-                  return (
-                    <AuthenticatedResourceImage
-                      alt={activeItem.alt}
-                      href={activeItem.source}
-                      loadResourceBlob={client?.getResourceBlob}
-                      onLoadFailure={imageLoadFailureNotifier}
-                      onDimensions={onDimensions}
-                      resizeMultiplier={resizeMultiplier}
-                      resizeMode="contain"
-                      session={session}
-                      style={resourceImageStyles.previewImage}
-                    />
-                  );
-                }}
-              />
-            ) : null}
-            <Pressable
-              accessibilityLabel={getMobileCatalog(resolvedLocale).mobile.memoDetail.closeImagePreview}
-              accessibilityRole="button"
-              onPress={() => setImagePreview(null)}
-              style={resourceImageStyles.previewClose}
-            >
-              <X color="#ffffff" size={24} />
-            </Pressable>
-          </View>
-        </Modal>
-        <MobileVideoPlayerModal
-          baseUrl={baseUrl}
-          client={client}
-          onClose={() => setVideoTarget(null)}
-          onOpenActions={(target) => isEditing ? editor.setResourceTarget(target) : setResourceTarget(target)}
-          paused={Boolean(isEditing ? editor.resourceTarget : resourceTarget)}
-          target={videoTarget}
-          token={session?.token}
-        />
-        <MobileResourceActions
-          canMutate={Boolean(memo && !memo.isDeleted && !memo.id.startsWith("local:"))}
-          onClose={() => isEditing ? editor.setResourceTarget(null) : setResourceTarget(null)}
-          onDelete={readOnlyDiagramImage ? undefined : async (target) => {
-            if (isEditing) {
-              await editor.deleteResource(target);
-            } else if (memo) {
-              await onDeleteResource(memo, target);
-            }
-            setVideoTarget((current) => current?.resourceId === target.resourceId ? null : current);
-          }}
-          onDownload={isEditing ? editor.downloadResource : downloadResource}
-          onOpenWith={isEditing ? editor.openResourceWithApp : openResourceWithApp}
-          onPlay={(target) => setVideoTarget(target)}
-          onRename={readOnlyDiagramImage ? undefined : async (target, filename) => {
-            if (isEditing) {
-              await editor.renameResource(target, filename);
-            } else if (memo) {
-              await onRenameResource(memo, target, filename);
-            }
-            setVideoTarget((current) => current?.resourceId === target.resourceId ? { ...current, filename } : current);
-          }}
-          onSaveAs={isEditing ? editor.saveResourceAs : saveResourceAs}
-          target={isEditing ? editor.resourceTarget : resourceTarget}
-        />
-        {isEditing ? (
-          <>
-            <NotebookPickerModal
-              activeNotebookId={editor.notebookId}
-              includeAllNotes={false}
-              notebooks={notebooks}
-              onClose={() => editor.setNotebookPickerOpen(false)}
-              onSelect={(nextNotebookId) => {
-                if (!nextNotebookId || nextNotebookId === "all") {
-                  editor.setNotebookPickerOpen(false);
-                  return;
-                }
-                editor.setNotebookId(nextNotebookId);
-                editor.setNotebookPickerOpen(false);
-                editor.markDirty();
-              }}
-              visible={editor.notebookPickerOpen}
-            />
-            <TagPickerModal
-              dataScope={createMobileDataScope(session?.baseUrl ?? baseUrl, session?.user?.id)}
-              onChange={(nextTags) => {
-                editor.setTagsText(nextTags.join(", "));
-                editor.markDirty();
-              }}
-              onClose={() => editor.setTagPickerOpen(false)}
-              selectedTags={parseTags(editor.tagsText)}
-              visible={editor.tagPickerOpen}
-            />
-            {editor.uploadSourcePicker}
-          </>
-        ) : (
-          <>
-          <TagPickerModal
-            dataScope={createMobileDataScope(session?.baseUrl ?? baseUrl, session?.user?.id)}
-            disabled={metadataSaving}
-            headerContent={(
+                  onLongPress={() => {
+                    // Long-press fullscreen preview → same resource sheet as ⋯ in the note.
+                    const activeItem = imagePreview.images[imagePreview.index] ?? imagePreview;
+                    const target = getMobileImageTarget(activeItem.source, activeItem.alt);
+                    if (target) {
+                      setResourceTarget(imagePreview.diagramImage ? { ...target, diagramImage: true } : target);
+                    }
+                  }}
+                  renderImage={(onDimensions, resizeMultiplier) => {
+                    const activeItem = imagePreview.images[imagePreview.index] ?? imagePreview;
+                    return (
+                      <AuthenticatedResourceImage
+                        alt={activeItem.alt}
+                        href={activeItem.source}
+                        loadResourceBlob={client?.getResourceBlob}
+                        onLoadFailure={imageLoadFailureNotifier}
+                        onDimensions={onDimensions}
+                        resizeMultiplier={resizeMultiplier}
+                        resizeMode="contain"
+                        session={session}
+                        style={resourceImageStyles.previewImage}
+                      />
+                    );
+                  }}
+                />
+              ) : null}
               <Pressable
                 accessibilityLabel={getMobileCatalog(resolvedLocale).mobile.memoDetail.closeImagePreview}
                 accessibilityRole="button"

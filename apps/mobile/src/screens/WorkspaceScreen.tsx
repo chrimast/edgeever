@@ -38,10 +38,8 @@ import {
   resolveLocalMemo,
   upsertLocalMemo,
 } from "../lib/local-mirror";
-import { beginEditorStartup, markStartup } from "../lib/startup-performance";
-import MobileWebClipCapture from "../components/MobileWebClipCapture";
+import { beginEditorStartup } from "../lib/startup-performance";
 import { NotebookDirectoryDrawer } from "../components/NotebookDirectoryDrawer";
-import { MobileCreateChoiceModal, MobileTemplatePickerModal } from "../components/MobileTemplatePicker";
 import { useMobileTheme } from "../lib/mobile-theme";
 import { useMobileUpdateAvailable } from "../lib/mobile-update";
 import type { MobileCreateMemoSeed } from "../lib/mobile-templates";
@@ -62,10 +60,6 @@ import { useMobileLocalMirrorSync } from "../hooks/useMobileLocalMirrorSync";
 import { useMobileWorkspaceSelection } from "../hooks/useMobileWorkspaceSelection";
 import { useNotebookDrawerAnimation } from "../hooks/useNotebookDrawerAnimation";
 import {
-  flattenNotebooks,
-  isEnglishMobileLocale,
-} from "./workspace-utils";
-import {
   applyOptimisticMemoToCache,
   createOptimisticMemo,
   type MobileMemoUpdatePayload,
@@ -74,11 +68,6 @@ import { refreshWorkspaceThemeStyles, styles } from "./workspace-styles";
 import { NotesView } from "./WorkspaceNotesView";
 import { SettingsView } from "./WorkspaceSettingsView";
 import { MemoDetailModal } from "./WorkspaceMemoDetail";
-import {
-  MoveSelectionModal,
-  TagPickerModal,
-} from "./WorkspacePickers";
-import { RevisionHistoryModal } from "./WorkspaceRevisionHistory";
 import { CreateMemoModal } from "./WorkspaceEditors";
 import { WorkspaceBottomNav, WorkspaceModalsAndSheets } from "./workspace/WorkspaceChromeModals";
 import { useWorkspaceMutations } from "./workspace/useWorkspaceMutations";
@@ -226,43 +215,8 @@ export const WorkspaceScreen = ({
     setStartupNotebookPendingState(preferences.startupNotebookPending);
   }, [preferences.startupNotebookPending]);
   useEffect(() => {
-    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (selectedMemoId) {
-        setSelectedMemoId(null);
-        return true;
-      }
-      if (notebookDrawer.handleHardwareBack()) {
-        return true;
-      }
-      if (selectionMode) {
-        clearSelection();
-        return true;
-      }
-      if (searchText.trim()) {
-        setSearchText("");
-        return true;
-      }
-      if (activeView !== "notes") {
-        setActiveView("notes");
-        if (memoView === "trash") {
-          setMemoView("notebook");
-          setActiveNotebookId(ALL_NOTES_ID);
-        }
-        return true;
-      }
-      if (selectedTag) {
-        setSelectedTag(null);
-        setMemoFilterMode("all");
-        return true;
-      }
-      if (memoView === "trash") {
-        setMemoView("notebook");
-        return true;
-      }
-      return false;
-    });
-    return () => subscription.remove();
-  }, [activeView, clearSelection, memoView, notebookDrawer.handleHardwareBack, searchText, selectedMemoId, selectedTag, selectionMode]);
+    setShowDescendantNotesState(preferences.showDescendantNotes);
+  }, [preferences.showDescendantNotes]);
 
   const searchActive = searchText.trim().length > 0;
   const visibleMemos = searchActive ? searchResults : memos;
@@ -747,7 +701,62 @@ export const WorkspaceScreen = ({
 
   return (
     <View style={{ flex: 1 }}>
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
+      <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
+        {activeView === "notes" ? (
+          <NotesView
+            activeNotebook={activeNotebook}
+            showDescendantNotes={preferences.showDescendantNotes ?? true}
+            initialSyncProgress={initialMirrorSyncProgress}
+            isLoading={preferences.startupNotebookPending || notebooksQuery.isLoading || (searchActive ? searchQuery.isLoading : memosQuery.isLoading) || (isInitialMirrorStatusPending && visibleMemos.length === 0)}
+            isLoadingMore={searchActive ? searchQuery.isFetchingNextPage : memosQuery.isFetchingNextPage}
+            isRefreshing={isRefreshing}
+            memoFilterMode={memoFilterMode}
+            memoListDensity={preferences.memoListDensity}
+            memoSortMode={memoSortMode}
+            memoView={memoView}
+            memos={visibleMemos}
+            notebooks={notebooks}
+            onCreate={() => openCreateMemo()}
+            onCreateFromTemplate={canCreateMemo ? openCreateFromTemplate : undefined}
+            onClearTag={nav.clearTagFilter}
+            onClearSelection={clearSelection}
+            onFilterModeChange={nav.handleMemoFilterModeChange}
+            onOpenActions={() => setNotesActionsOpen(true)}
+            onOpenTagFilter={() => setTagFilterPickerOpen(true)}
+            onOpenNotebookPicker={notebookDrawer.openDrawer}
+            canSwipeOpenNotebookDrawer={memoView === "notebook" && !selectedTag && !selectionMode && !notebookDrawer.drawerOpen}
+            onNotebookDrawerDragStart={notebookDrawer.handleOpenDragStart}
+            onNotebookDrawerDragUpdate={notebookDrawer.handleOpenDragUpdate}
+            onNotebookDrawerDragEnd={notebookDrawer.handleOpenDragEnd}
+            onMemoPress={nav.handleMemoPress}
+            onMemoLongPress={(memo) => {
+              Vibration.vibrate(8);
+              selectSingleMemo(memo.id);
+            }}
+            onLoadMore={() => {
+              const query = searchActive ? searchQuery : memosQuery;
+              if (query.hasNextPage && !query.isFetchingNextPage) {
+                void query.fetchNextPage();
+              }
+            }}
+            onRefresh={refresh}
+            onSearchTextChange={(value) => {
+              setSearchText(value);
+              clearSelection();
+            }}
+            onSetMemoView={(nextMemoView) => (nextMemoView === "trash" ? nav.showTrash() : nav.showAllNotes())}
+            searchText={searchText}
+            selectedTag={selectedTag}
+            totalMemoCount={searchActive
+              ? searchQuery.data?.pages[0]?.totalCount ?? searchResults.length
+              : memosQuery.data?.pages[0]?.totalCount ?? memos.length}
+            selectionMode={selectionMode}
+            selectedMemoIds={selectedMemoIds}
+            error={initialMirrorSyncError ?? notebooksQuery.error ?? (searchActive ? searchQuery.error : memosQuery.error)}
+            isError={Boolean(initialMirrorSyncError) || notebooksQuery.isError || (searchActive ? searchQuery.isError : memosQuery.isError)}
+            onRetry={retryInitialSync}
+          />
+        ) : null}
 
         {activeView === "settings" ? (
           <SettingsView
@@ -852,25 +861,13 @@ export const WorkspaceScreen = ({
           onOpenSelectionMore={() => setSelectionMoreOpen(true)}
           onOpenSelectionMove={() => setSelectionMoveOpen(true)}
           onOpenTagFilter={() => setTagFilterPickerOpen(true)}
-          onOpenNotebookPicker={notebookDrawer.openDrawer}
-          canSwipeOpenNotebookDrawer={memoView === "notebook" && !selectedTag && !selectionMode && !notebookDrawer.drawerOpen}
-          onNotebookDrawerDragStart={notebookDrawer.handleOpenDragStart}
-          onNotebookDrawerDragUpdate={notebookDrawer.handleOpenDragUpdate}
-          onNotebookDrawerDragEnd={notebookDrawer.handleOpenDragEnd}
-          onMemoPress={handleMemoPress}
-          onMemoLongPress={(memo) => {
-            Vibration.vibrate(8);
-            selectSingleMemo(memo.id);
-          }}
-          onLoadMore={() => {
-            const query = searchActive ? searchQuery : memosQuery;
-            if (query.hasNextPage && !query.isFetchingNextPage) {
-              void query.fetchNextPage();
-            }
-          }}
-          onRefresh={refresh}
-          onSearchTextChange={(value) => {
-            setSearchText(value);
+          onPinSelection={() => mutations.pinMemosMutation.mutate({ memoIds: selectedMemoIdList, isPinned: nextSelectionPinValue })}
+          onSelectTagFilter={(tag) => {
+            setSelectedTag(tag);
+            setMemoFilterMode("all");
+            setMemoView("notebook");
+            setActiveNotebookId(ALL_NOTES_ID);
+            setSearchText("");
             clearSelection();
             setTagFilterPickerOpen(false);
           }}
@@ -910,306 +907,29 @@ export const WorkspaceScreen = ({
         ) : null}
       </SafeAreaView>
 
-      <MemoDetailModal
-        editingSession={richEditingSession}
-        imageCompressionEnabled={imageCompressionEnabled}
-        imageShareFromList={imageShareFromList}
-        initialSearchQuery={selectedMemoId ? searchText.trim() : ""}
-        isDeleting={deleteMemoMutation.isPending}
-        isLoading={memoDetailQuery.isLoading}
-        isRestoring={restoreMemoMutation.isPending}
-        isSaving={updateMemoMutation.isPending || localUpdateMemoMutation.isPending}
-        isSharing={shareMemoMutation.isPending}
-        memo={selectedMemo}
-        notebookName={notebooks.find((notebook) => notebook.id === selectedMemo?.notebookId)?.name ?? localizeMissingNotebookName(resolvedLocale)}
+      <NotebookDirectoryDrawer
+        activeNotebookId={activeNotebookId}
+        drawerWidth={notebookDrawer.drawerWidth}
+        isOpen={notebookDrawer.drawerOpen}
         notebooks={notebooks}
-        onClose={closeDetail}
-        onCloseEditor={closeRichEditor}
-        onDelete={handleDeleteMemo}
-        onDeleteResource={handleDeleteResource}
-        onRichEdit={openRichEditor}
-        onOpenRevisions={setRevisionMemo}
-        onRenameResource={handleRenameResource}
-        onAdoptCloudVersion={(memo) => void handleAdoptCloudVersion(memo)}
-        onApplyAiDraft={applyAiDraftToMemo}
-        onCopyLocalDraft={(memo) => void handleCopyConflictDraft(memo)}
-        onResolveSyncConflict={handleMemoSyncConflict}
-        onRetrySync={() => {
-          void runForcedSync();
+        onCancelDrag={notebookDrawer.cancelCloseDrag}
+        onClose={notebookDrawer.closeDrawer}
+        onCreate={mutations.handleCreateNotebook}
+        onRegisterBackHandler={notebookDrawer.registerBackHandler}
+        onSelect={(notebookId) => {
+          preferences.setStartupNotebookPending(false);
+          if (notebookId === ALL_NOTES_ID) {
+            preferences.autoSelectedDemoNotebookRef.current = true;
+            if (memoView === "notebook") void rememberMobileNotebook(dataScope, null);
+          }
+          setSelectedTag(null);
+          setActiveNotebookId(notebookId);
+          notebookDrawer.closeDrawer();
         }}
-        onRestore={(memo) => restoreMemoMutation.mutate(memo)}
-        onShare={(memo) => shareMemoMutation.mutate(memo)}
-        syncError={selectedMemoSyncError}
-        syncStatus={selectedMemoSyncStatus}
-        tapBodyToEditEnabled={tapBodyToEditEnabled}
-        updateMutation={localUpdateMemoMutation}
-        visible={Boolean(selectedMemoId)}
+        onUpdateAppearance={mutations.handleUpdateNotebookAppearance}
+        translateX={notebookDrawer.translateX}
+        visible={notebookDrawer.drawerVisible}
       />
-
-      {tagFilterPickerOpen ? <TagPickerModal
-        allowCreate={false}
-        dataScope={dataScope}
-        description="选择一个标签，只查看带有该标签的笔记"
-        maxSelections={1}
-        onChange={(tags) => {
-          setSelectedTag(tags[0] ?? null);
-          setMemoFilterMode("all");
-          setMemoView("notebook");
-          setActiveNotebookId(ALL_NOTES_ID);
-          setSearchText("");
-          clearSelection();
-          setTagFilterPickerOpen(false);
-        }}
-        onClose={() => setTagFilterPickerOpen(false)}
-        selectedTags={selectedTag ? [selectedTag] : []}
-        title="按标签筛选"
-        visible
-      /> : null}
-
-      {revisionMemo ? <RevisionHistoryModal
-        memo={revisionMemo}
-        onClose={() => setRevisionMemo(null)}
-        onRestored={async (memo) => {
-          const queuedItems = (await listMobileSyncQueueItems(syncQueueScope))
-            .filter((item) => item.memoId === memo.id);
-          await Promise.all([
-            ...queuedItems.map((item) => deleteMobileSyncQueueItem(syncQueueScope, item.id)),
-            clearMobileMemoDraft(memo.id),
-            upsertLocalMemo(dataScope, memo),
-          ]);
-          queryClient.setQueryData(["mobile", "memo", "notebook", memo.id], { memo });
-          queryClient.setQueryData(["mobile", "memo", "trash", memo.id], { memo });
-          await refreshSyncQueueItems();
-          setRevisionMemo(null);
-          setSelectedMemoId(memo.id);
-        }}
-      /> : null}
-
-      <MobileCreateChoiceModal
-        bottomOffset={58 + safeAreaInsets.bottom}
-        canCreate={canCreateMemo}
-        onBlank={() => openCreateMemo()}
-        onClose={() => setCreateChoiceOpen(false)}
-        onTemplate={openCreateFromTemplate}
-        visible={createChoiceOpen}
-      />
-
-      <MobileTemplatePickerModal
-        bottomOffset={58 + safeAreaInsets.bottom}
-        client={client}
-        onClose={() => setTemplatePickerOpen(false)}
-        onSelect={(seed) => openCreateMemo(seed)}
-        visible={templatePickerOpen}
-      />
-
-      <Modal animationType="fade" statusBarTranslucent transparent visible={shareImportKind !== null}>
-        <View style={styles.shareImportBackdrop}>
-          <View style={styles.shareImportCard}>
-            <ActivityIndicator color="#059669" size="large" />
-            <Text style={styles.shareImportTitle}>
-              {shareImportKind === "wechat" ? "正在导入微信聊天记录" : "正在剪藏文章"}
-            </Text>
-            <Text style={styles.shareImportDescription}>
-              {shareImportKind === "wechat" ? "正在保存消息和附件…" : "正在提取标题、正文和图片链接…"}
-            </Text>
-          </View>
-          {incomingClipCaptureUrl ? (
-            <MobileWebClipCapture
-              onCaptured={handleRenderedClipCaptured}
-              onFailed={handleRenderedClipFailed}
-              url={incomingClipCaptureUrl}
-            />
-          ) : null}
-        </View>
-      </Modal>
-
-      {selectionMoveOpen ? <MoveSelectionModal
-        bottomOffset={58 + safeAreaInsets.bottom}
-        isMoving={moveMemosMutation.isPending}
-        notebooks={notebooks}
-        onClose={() => setSelectionMoveOpen(false)}
-        onMove={(notebookId) => moveMemosMutation.mutate({ memoIds: selectedMemoIdList, notebookId })}
-        selectedCount={selectedMemoIds.size}
-        selectedNotebookId={activeNotebookId === ALL_NOTES_ID ? flattenNotebooks(notebooks)[0]?.notebook.id ?? "" : activeNotebookId}
-        visible
-      /> : null}
-
-      {notesActionsOpen ? <NotesActionsModal
-        bottomOffset={52 + safeAreaInsets.bottom}
-        canEnterSelection={visibleMemos.length > 0}
-        memoListDensity={memoListDensity}
-        memoSortMode={memoSortMode}
-        listDescription={`${searchActive ? searchQuery.data?.pages[0]?.totalCount ?? searchResults.length : memosQuery.data?.pages[0]?.totalCount ?? memos.length} 条笔记`}
-        listTitle={memoView === "trash" ? "回收站" : selectedTag ? `#${selectedTag}` : activeNotebook?.name ?? "全部笔记"}
-        onClose={() => setNotesActionsOpen(false)}
-        onEnterSelection={() => {
-          setNotesActionsOpen(false);
-          enterSelectionMode();
-        }}
-        onMemoListDensityChange={handleMemoListDensityChange}
-        onOpenTagFilter={() => {
-          setNotesActionsOpen(false);
-          setTagFilterPickerOpen(true);
-        }}
-        onSortModeChange={setMemoSortMode}
-        selectionMode={selectionMode}
-        visible
-      /> : null}
-
-      {selectionMoreOpen ? <SelectionMoreModal
-        bottomOffset={58 + safeAreaInsets.bottom}
-        canPin={memoView !== "trash" && selectedMemoIds.size > 0 && !pinMemosMutation.isPending}
-        canShare={memoView !== "trash" && selectedMemoIds.size === 1 && selectedMemos.length === 1 && !selectedMemos[0]?.isDeleted && !shareMemoMutation.isPending}
-        canToggleVisibleSelection={canToggleVisibleSelection}
-        onClear={clearSelection}
-        onClose={() => setSelectionMoreOpen(false)}
-        onPin={() => {
-          setSelectionMoreOpen(false);
-          pinMemosMutation.mutate({ memoIds: selectedMemoIdList, isPinned: nextSelectionPinValue });
-        }}
-        onShare={() => {
-          const memo = selectedMemos[0];
-          if (!memo) return;
-          setSelectionMoreOpen(false);
-          shareMemoMutation.mutate(memo);
-        }}
-        onShareImage={() => {
-          const memo = selectedMemos[0];
-          if (!memo) return;
-          setSelectionMoreOpen(false);
-          clearSelection();
-          setImageShareFromList(true);
-          setSelectedMemoId(memo.id);
-        }}
-        onToggleVisibleSelection={() => {
-          setSelectionMoreOpen(false);
-          toggleVisibleSelection(visibleMemos.map((memo) => memo.id));
-        }}
-        pinLabel={nextSelectionPinValue ? "置顶" : "取消置顶"}
-        selectedCount={selectedMemoIds.size}
-        selectionToggleLabel={allVisibleMemosSelected ? "全不选当前列表" : "全选当前列表"}
-        visible
-      /> : null}
-
-      {activeView === "notes" && selectionMode ? (
-        <SelectionActionBar
-          bottomInset={safeAreaInsets.bottom}
-          canMove={memoView !== "trash" && selectedMemoIds.size > 0}
-          isBusy={deleteMemosMutation.isPending || moveMemosMutation.isPending || pinMemosMutation.isPending}
-          isTrashView={memoView === "trash"}
-          onDelete={handleDeleteSelection}
-          onMore={() => setSelectionMoreOpen(true)}
-          onMove={() => setSelectionMoveOpen(true)}
-          selectedCount={selectedMemoIds.size}
-        />
-      ) : null}
-
-      {!selectionMode ? (
-        <View
-          style={[styles.bottomNav, { height: MOBILE_UI_METRICS.bottomNavigationHeight + safeAreaInsets.bottom, paddingBottom: safeAreaInsets.bottom }]}
-        >
-        <BottomNavItem
-          active={activeView === "notes"}
-          icon={<Home color={activeView === "notes" ? styles.bottomNavIconActive.color : styles.bottomNavText.color} size={20} />}
-          label="首页"
-          onPress={showAllNotes}
-        />
-        <Pressable
-          accessibilityLabel="新建笔记"
-          accessibilityRole="button"
-          disabled={!canCreateMemo}
-          onLongPress={() => {
-            if (!canCreateMemo) {
-              return;
-            }
-            Vibration.vibrate(8);
-            setCreateChoiceOpen(true);
-          }}
-          onPress={() => openCreateMemo()}
-          style={[styles.bottomCreateButton, !canCreateMemo && styles.bottomCreateButtonDisabled]}
-        >
-          <Plus color={canCreateMemo ? "#ffffff" : "#e2e8f0"} size={28} />
-        </Pressable>
-        <BottomNavItem
-          active={activeView === "settings"}
-          badge={hasUpdate}
-          icon={<UserRound color={activeView === "settings" ? styles.bottomNavIconActive.color : styles.bottomNavText.color} size={20} />}
-          label="我的"
-          onPress={openSettings}
-        />
-        </View>
-      ) : null}
-    </SafeAreaView>
-
-    <NotebookDirectoryDrawer
-      activeNotebookId={activeNotebookId}
-      drawerWidth={notebookDrawer.drawerWidth}
-      isOpen={notebookDrawer.drawerOpen}
-      notebooks={notebooks}
-      onCancelDrag={notebookDrawer.cancelCloseDrag}
-      onClose={notebookDrawer.closeDrawer}
-      onCreate={async (name, parentId, appearance) => {
-        if (!client) {
-          throw new Error("连接尚未就绪");
-        }
-        const created = await client.createNotebook({ name, parentId });
-        let notebook = created.notebook;
-        if (appearance && (appearance.icon !== undefined || appearance.color !== undefined)) {
-          const updated = await client.updateNotebook(notebook.id, {
-            icon: appearance.icon ?? null,
-            color: appearance.color ?? null,
-          });
-          notebook = updated.notebook;
-        }
-        queryClient.setQueryData<{ notebooks: Notebook[] }>(["mobile", "notebooks"], (current) => ({
-          notebooks: [...(current?.notebooks ?? []).filter((item) => item.id !== notebook.id), notebook],
-        }));
-        try {
-          await upsertLocalNotebook(dataScope, notebook);
-          void queryClient.invalidateQueries({ queryKey: ["mobile", "notebooks"] });
-        } catch {
-          Alert.alert("笔记本已创建", "本机缓存更新失败，正在重新同步。", [{ text: "好的" }]);
-          void syncMobileLocalMirror(client, dataScope)
-            .then(() => queryClient.invalidateQueries({ queryKey: ["mobile", "notebooks"] }))
-            .catch(() => undefined);
-        }
-        return notebook.id;
-      }}
-      onRegisterBackHandler={notebookDrawer.registerBackHandler}
-      onSelect={(notebookId) => {
-        setStartupNotebookPending(false);
-        if (notebookId === ALL_NOTES_ID) {
-          autoSelectedDemoNotebookRef.current = true;
-          if (memoView === "notebook") void rememberMobileNotebook(dataScope, null);
-        }
-        setSelectedTag(null);
-        setActiveNotebookId(notebookId);
-        notebookDrawer.closeDrawer();
-      }}
-      onUpdateAppearance={async (notebookId, appearance) => {
-        if (!client) {
-          throw new Error("连接尚未就绪");
-        }
-        const { notebook } = await client.updateNotebook(notebookId, {
-          icon: appearance.icon,
-          color: appearance.color,
-        });
-        queryClient.setQueryData<{ notebooks: Notebook[] }>(["mobile", "notebooks"], (current) => ({
-          notebooks: (current?.notebooks ?? []).map((item) => (item.id === notebook.id ? notebook : item)),
-        }));
-        try {
-          await upsertLocalNotebook(dataScope, notebook);
-          void queryClient.invalidateQueries({ queryKey: ["mobile", "notebooks"] });
-        } catch {
-          Alert.alert("更新外观失败，请重试", "更新笔记本外观失败，本地缓存尚未保存。", [{ text: "好的" }]);
-          void syncMobileLocalMirror(client, dataScope)
-            .then(() => queryClient.invalidateQueries({ queryKey: ["mobile", "notebooks"] }))
-            .catch(() => undefined);
-        }
-      }}
-      translateX={notebookDrawer.translateX}
-      visible={notebookDrawer.drawerVisible}
-    />
     </View>
   );
 };

@@ -134,9 +134,9 @@ export function InlineFormula({ document: source, formulaId, name, commit, close
         if (!window.confirm(t(confirmKey))) return;
       }
       const next: TableDocument = {
-        ...prepared,
+        ...cleaned,
         computed,
-        views: getTableViews(prepared),
+        views: getTableViews(cleaned),
         schemaVersion: source.schemaVersion === TABLE_ENGINE_SCHEMA_VERSION || formulaRequiresEngine(value)
           ? TABLE_ENGINE_SCHEMA_VERSION : TABLE_LAYOUT_SCHEMA_VERSION,
       };

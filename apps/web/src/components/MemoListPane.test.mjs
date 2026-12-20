@@ -9,6 +9,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { zhCN } from "../../../../packages/shared/src/i18n/zh-CN.ts";
 import { MemoCard } from "./MemoCard.tsx";
 
+const readMemoListPaneSource = () => [
+  readFileSync(new URL("./MemoListPane.tsx", import.meta.url), "utf8"),
+  readFileSync(new URL("./memo-list/MemoSelectionActionBar.tsx", import.meta.url), "utf8"),
+  readFileSync(new URL("./memo-list/MemoListHeader.tsx", import.meta.url), "utf8"),
+  readFileSync(new URL("./memo-list/MemoListContextMenu.tsx", import.meta.url), "utf8"),
+  readFileSync(new URL("./memo-list/useMemoListEffects.ts", import.meta.url), "utf8"),
+].join("\n");
+
 const domGlobals = ["window", "document", "navigator", "HTMLElement", "IS_REACT_ACT_ENVIRONMENT", "matchMedia"];
 const originalGlobals = new Map(domGlobals.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
 let mountedRoot;

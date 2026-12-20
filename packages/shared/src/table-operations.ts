@@ -21,6 +21,7 @@ import {
   TABLE_FIELD_LIMIT,
   TABLE_FIELD_TYPES,
   isSelectLikeFieldType,
+  isDateLikeFieldType,
   TABLE_SELECT_COLORS,
   TABLE_OPTION_LIMIT,
   cleanTableSelectOptionColors,
@@ -179,11 +180,18 @@ export const tableFieldInput = (value: unknown): TableField => {
   }
   const type = tableFieldType(input.type);
   const selectLike = isSelectLikeFieldType(type);
+  const dateLike = isDateLikeFieldType(type);
   if (!selectLike && (input.options !== undefined || input.optionColors !== undefined)) {
     throw new StructuredNoteError("invalid_params", "Only select or multiSelect fields can have options or optionColors", 400);
   }
+  if (!dateLike && input.autoFillNow !== undefined) {
+    throw new StructuredNoteError("invalid_params", "Only date or datetime fields can have autoFillNow", 400);
+  }
   if (input.trackHistory !== undefined && typeof input.trackHistory !== "boolean") {
     throw new StructuredNoteError("invalid_params", "trackHistory must be a boolean", 400);
+  }
+  if (input.autoFillNow !== undefined && typeof input.autoFillNow !== "boolean") {
+    throw new StructuredNoteError("invalid_params", "autoFillNow must be a boolean", 400);
   }
   const options = selectLike ? tableFieldOptions(input.options) : undefined;
   const optionColors = selectLike && input.optionColors !== undefined ? tableOptionColors(input.optionColors, options ?? []) : undefined;
@@ -211,8 +219,15 @@ const tableFieldPatch = (current: TableField, value: unknown): Partial<Pick<Tabl
   }
   const type = changes.type === undefined ? current.type : tableFieldType(changes.type);
   const selectLike = isSelectLikeFieldType(type);
+  const dateLike = isDateLikeFieldType(type);
   if (!selectLike && (changes.options !== undefined || changes.optionColors !== undefined)) {
     throw new StructuredNoteError("invalid_params", "Only select or multiSelect fields can have options or optionColors", 400);
+  }
+  if (!dateLike && changes.autoFillNow !== undefined) {
+    throw new StructuredNoteError("invalid_params", "Only date or datetime fields can have autoFillNow", 400);
+  }
+  if (changes.autoFillNow !== undefined && typeof changes.autoFillNow !== "boolean") {
+    throw new StructuredNoteError("invalid_params", "autoFillNow must be a boolean", 400);
   }
   if (selectLike && !isSelectLikeFieldType(current.type) && changes.options === undefined) {
     throw new StructuredNoteError("invalid_params", "Changing to select or multiSelect requires options", 400);
