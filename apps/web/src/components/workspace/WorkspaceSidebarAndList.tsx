@@ -36,6 +36,8 @@ import {
 import type { EdgeEverRepository } from "@/lib/repository";
 import { cn } from "@/lib/utils";
 import { NotebookPane } from "@/lib/workspace-panes";
+import { PluginSidebarMobileSwitcher } from "@/components/plugins/PluginSidebarMobileSwitcher";
+import { PluginSidebarViewPane } from "@/components/plugins/PluginSidebarViewPane";
 import { PaneLoadingFallback } from "./WorkspaceRightPane";
 
 type WorkspaceSidebarAndListProps = {
@@ -70,6 +72,8 @@ type WorkspaceSidebarAndListProps = {
   isOnline: boolean;
   desktopFocusModeActive: boolean;
   desktopNotebookSidebarCollapsed: boolean;
+  hideSidebarPane: boolean;
+  hideMemoListPane: boolean;
   memoSelectionModeActive: boolean;
   mobileSearchActive: boolean;
   mobileSearchFocusToken: number;
@@ -133,6 +137,8 @@ export const WorkspaceSidebarAndList = ({
   isOnline,
   desktopFocusModeActive,
   desktopNotebookSidebarCollapsed,
+  hideSidebarPane,
+  hideMemoListPane,
   memoSelectionModeActive,
   mobileSearchActive,
   mobileSearchFocusToken,
@@ -169,10 +175,11 @@ export const WorkspaceSidebarAndList = ({
     <>
       <aside
         id="edgeever-notebook-sidebar"
+        data-plugin-sidebar-view={plugin.activeSidebarViewKey ?? undefined}
         className={cn(
           "edgeever-workspace-sidebar relative min-h-0 overflow-hidden border-r",
-          desktopFocusModeActive
-            ? "hidden"
+          hideSidebarPane
+            ? (desktopFocusModeActive ? "hidden" : visibleActivePane === "notebooks" ? "block lg:hidden" : "hidden lg:hidden")
             : visibleActivePane === "notebooks"
               ? "block lg:block"
               : "hidden lg:block",
@@ -238,14 +245,14 @@ export const WorkspaceSidebarAndList = ({
             />
           </Suspense>
         )}
-        {!desktopNotebookSidebarCollapsed && (
+        {!hideSidebarPane && !desktopNotebookSidebarCollapsed && (
           <div
             className="absolute inset-y-0 right-0 z-20 hidden w-1.5 touch-none cursor-col-resize transition hover:bg-slate-300/70 focus-visible:bg-slate-400/80 focus-visible:outline-none lg:block"
             role="separator"
             aria-orientation="vertical"
             aria-valuemin={MIN_NOTEBOOK_SIDEBAR_WIDTH_PX}
-            aria-valuemax={rightView === "editor" ? getEditorPaneWidths(runtime.viewportWidth, MAX_NOTEBOOK_SIDEBAR_WIDTH_PX, prefs.memoListWidth).sidebar : MAX_NOTEBOOK_SIDEBAR_WIDTH_PX}
-            aria-valuenow={rightView === "editor" ? paneResize.editorPaneWidths.sidebar : prefs.notebookSidebarWidth}
+            aria-valuemax={!hideMemoListPane ? getEditorPaneWidths(runtime.viewportWidth, MAX_NOTEBOOK_SIDEBAR_WIDTH_PX, prefs.memoListWidth).sidebar : MAX_NOTEBOOK_SIDEBAR_WIDTH_PX}
+            aria-valuenow={!hideMemoListPane ? paneResize.editorPaneWidths.sidebar : prefs.notebookSidebarWidth}
             aria-label={t("workspaceDialogs.resizeNotebookSidebar")}
             tabIndex={0}
             onDoubleClick={prefs.resetNotebookSidebarWidth}
@@ -260,7 +267,7 @@ export const WorkspaceSidebarAndList = ({
           "edgeever-workspace-memo-list relative min-w-0 overflow-hidden border-r",
           desktopFocusModeActive
             ? "hidden"
-            : rightView === "editor"
+            : !hideMemoListPane
               ? (visibleActivePane === "memos" ? "block lg:block" : "hidden lg:block")
               : (visibleActivePane === "memos" ? "block lg:hidden" : "hidden lg:hidden"),
         )}
