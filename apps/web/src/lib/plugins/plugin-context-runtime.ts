@@ -20,12 +20,6 @@ import type { PluginSecretStorage } from "@/lib/plugins/plugin-secret-store";
 import { assertPluginMarkdownNote, structuredApiError } from "./structured-note-api";
 import type { PluginWindowMaterialRegistry } from "./plugin-window-material-adapter";
 import {
-  normalizePluginOpenTag,
-  resolvePluginOpenNotebookId,
-  type PluginWorkbenchAdapter,
-  type WorkbenchWidgetRegistry,
-} from "./workbench-widgets";
-import {
   EVENT_PERMISSIONS,
   MAX_EDITOR_ACTIONS_PER_PLUGIN,
   MAX_SIDEBAR_ITEMS_PER_PLUGIN,
@@ -81,7 +75,6 @@ export interface PluginRuntimeContextDeps {
   sidebarItems: Map<string, RegisteredPluginSidebarItem & { onClick: () => void | Promise<void> }>;
   editorActions: Map<string, RegisteredPluginEditorAction & { run: () => void | Promise<void> }>;
   inlineFieldActions: Map<string, { pluginId: string; id: string; keys: Set<string>; onClick: (info: PluginInlineFieldClickInfo) => void | Promise<void> }>;
-  workbenchWidgets: WorkbenchWidgetRegistry;
   windowMaterialRegistry: PluginWindowMaterialRegistry;
   eventListeners: Map<keyof PluginEventMap, Set<{ pluginId: string; listener: (payload: never) => void }>>;
   refreshSnapshot: () => void;
@@ -118,7 +111,6 @@ export const createPluginRuntimeContext = (
     sidebarItems,
     editorActions,
     inlineFieldActions,
-    workbenchWidgets,
     windowMaterialRegistry,
     eventListeners,
     refreshSnapshot,

@@ -26,7 +26,6 @@ import type { PluginPackageStorage } from "@/lib/plugins/plugin-package-store";
 import type { CommunityRegistryStorage } from "@/lib/plugins/community-registry-store";
 import type { PluginCatalogAdapter } from "@/lib/plugins/plugin-catalog-sync";
 import type { PluginWindowMaterialAdapter } from "./plugin-window-material-adapter";
-import type { RegisteredPluginWorkbenchWidget } from "./workbench-widgets";
 
 export interface InstalledExtension {
   manifestUrl: string;

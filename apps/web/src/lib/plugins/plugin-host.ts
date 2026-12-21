@@ -19,12 +19,6 @@ import {
   type ThemeManifest,
 } from "@edgeever/plugin-api";
 import { PluginWindowMaterialRegistry } from "./plugin-window-material-adapter";
-import {
-  WorkbenchWidgetRegistry,
-  type PluginWorkbenchAdapter,
-  type RegisteredPluginWorkbenchWidget,
-  type WorkbenchWidgetMountOptions,
-} from "./workbench-widgets";
 import { applyExtensionThemeToRoot, themeStatesEqual } from "./theme-runtime";
 import type { EdgeEverRepository } from "@/lib/repository";
 import { WebPluginSecretStore, type PluginSecretStorage } from "@/lib/plugins/plugin-secret-store";
@@ -138,9 +132,7 @@ export class EdgeEverPluginHost {
   private readonly sidebarItems = new Map<string, RegisteredPluginSidebarItem & { onClick: () => void | Promise<void> }>();
   private readonly editorActions = new Map<string, RegisteredPluginEditorAction & { run: () => void | Promise<void> }>();
   private readonly inlineFieldActions = new Map<string, { pluginId: string; id: string; keys: Set<string>; onClick: (info: PluginInlineFieldClickInfo) => void | Promise<void> }>();
-  private readonly workbenchWidgets = new WorkbenchWidgetRegistry();
   private readonly windowMaterialRegistry: PluginWindowMaterialRegistry;
-  private readonly hostEventListeners = new Set<(event: keyof PluginEventMap) => void>();
   private readonly eventListeners = new Map<keyof PluginEventMap, Set<{ pluginId: string; listener: (payload: never) => void }>>();
   private extensions = readInstalledExtensions();
   private activeThemeId = readStorageItem(ACTIVE_THEME_STORAGE_KEY);
@@ -870,7 +862,6 @@ export class EdgeEverPluginHost {
         sidebarItems: this.sidebarItems,
         editorActions: this.editorActions,
         inlineFieldActions: this.inlineFieldActions,
-        workbenchWidgets: this.workbenchWidgets,
         windowMaterialRegistry: this.windowMaterialRegistry,
         eventListeners: this.eventListeners,
         refreshSnapshot: () => this.refreshSnapshot(),
