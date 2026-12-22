@@ -20,6 +20,7 @@ EdgeEver supports **client plugins (JavaScript)** and **code-free themes (declar
   - [6. Structured Notes (Diagrams, Tables, Posters, Infographics)](#6-structured-notes-diagrams-tables-posters-infographics)
   - [7. Events (`PluginEventMap`)](#7-events-plugineventmap)
   - [8. Standard Error Codes (`PLUGIN_API_ERROR_CODES`)](#8-standard-error-codes-plugin_api_error_codes)
+  - [9. Local AI Agent Session Scanning (`agentSessions`)](#9-local-ai-agent-session-scanning-agentsessions)
 - [Code-Free Themes (Theme Manifest)](#code-free-themes-theme-manifest)
 - [Packaging, Distribution & Local Testing](#packaging-distribution--local-testing)
 
@@ -48,7 +49,7 @@ Authoritative TypeScript types live in `@edgeever/plugin-api` ([packages/plugin-
 
 - **Required**: `type: "plugin"`, `id` (reverse-DNS), `name`, `version` (SemVer), `apiVersion: "2"`, `settingsUi: "host"`, `entry` (must be `./main.js` for GitHub distribution).
 - **Optional**: `description`, `author`, `locales` (BCP 47 overrides for `name`/`description`, max 50), `platforms` (`"web" | "desktop" | "android" | "ios"`), `permissions`, `networkHosts` (bare hostnames, no scheme/port/path; `*.example.com` supported), `settings` (host-rendered form Schema, max 50 fields).
-- **Permissions (disclosure only)**: `notes:read` `notes:write` `notes:delete` `metadata:read` `metadata:write` `resources:read` `resources:write` `templates:read` `templates:write` `editor:read` `editor:write` `ui:commands` `ui:navigation` `ui:notices` `ui:panels` `ui:embeds` `storage` `secrets` `network` `network:public` `schedules` `ai:generate`.
+- **Permissions (disclosure only)**: `notes:read` `notes:write` `notes:delete` `metadata:read` `metadata:write` `resources:read` `resources:write` `templates:read` `templates:write` `editor:read` `editor:write` `ui:commands` `ui:navigation` `ui:notices` `ui:panels` `ui:embeds` `storage` `secrets` `network` `network:public` `schedules` `ai:generate` `agent-sessions:read`.
 - **Entry Lifecycle**: `main.js` default-exports `{ activate(context), deactivate?() }` (or `definePlugin(...)` in TS). `activate` may return a cleanup function; all registrations return disposers and are reclaimed automatically on deactivation.
 
 ### 2. Core API Reference (Notes, Editor, Storage, Network, Schedules, AI)
@@ -74,6 +75,7 @@ Authoritative TypeScript types live in `@edgeever/plugin-api` ([packages/plugin-
 | **`context.schedules`** | `schedules` | `upsert`, `list`, `remove` | **Desktop only**; idempotent per `key`, runs while app is open, `missedRunPolicy`: `"run-once" \| "skip"` |
 | **`context.events`** | *(None)* | `on(event, handler)` | Subscribe to workspace, settings, and theme events (see Section 7) |
 | **`context.ai`** | `ai:generate` | `status`, `generate`, `transcribeResource`, `transcribeMedia` | Host owns credentials; on Desktop in Local Agent (ACP) mode, routes to the selected local ACP agent (serialized, one-shot, text-only, no note MCP or tool permissions, no silent fallback to built-in models); `transcribeMedia` accepts standalone audio/video `Blob`/`File` |
+| **`context.agentSessions`** | `agent-sessions:read` | `listSources`, `scan` | **Desktop only**; read-only scan of supported local AI agent histories (`claude-code`, `codex`, `antigravity`) with incremental `since` filtering, host-side secret redaction, symlink escape checks, and size/count bounds; throws `HOST_UPGRADE_REQUIRED` on older desktop hosts |
 
 ### 3. Host-Rendered Settings (`settings` Schema)
 
@@ -202,7 +204,29 @@ Attached to `error.code`:
 - `NOTE_TYPE_MISMATCH`: Structured note kind does not match the called API
 - `INVALID_STRUCTURED_EDIT`: Invalid structured batch or lossy infographic round-trip
 - `TABLE_DATA_CHANGES_REQUIRED`: Table schema edit affects populated data without `allowDataChanges: true`
-- `HOST_UPGRADE_REQUIRED`: Older desktop host lacks the transactional save bridge
+- `HOST_UPGRADE_REQUIRED`: Older desktop host lacks a required native bridge (e.g. transactional save bridge or local AI agent session scanner bridge)
+
+### 9. Local AI Agent Session Scanning (`agentSessions`)
+
+Desktop only; requires the `agent-sessions:read` permission (recommended with `"platforms": ["desktop"]` in `manifest.json`):
+
+- **Supported sources & fixed roots**:
+  - `claude-code`: `~/.claude/projects/*/*.jsonl` (honors `CLAUDE_CONFIG_DIR`), skipping `subagents/`, `agent-*`, sidechain, and meta entries.
+  - `codex`: `~/.codex/sessions` and `archived_sessions` (honors `CODEX_HOME`), reading both `.jsonl` and `.jsonl.zst` archives, skipping developer prompts, and preferring final answers.
+  - `antigravity`: `~/.gemini/antigravity/brain/*/.system_generated/logs/transcript.jsonl`, extracting user inputs and non-empty planner responses.
+- **Discovery & incremental scanning**:
+  - `await context.agentSessions.listSources()` returns `{ source, available, rootPath, sessionCount, latestUpdatedAt }` per source (fast metadata inspection without parsing transcripts).
+  - `await context.agentSessions.scan(input?)` returns `{ scannedAt, sessions, skippedCount, truncated, warnings }`; accepts `sources`, `since` (ISO-8601 watermark returning only newer sessions/messages), and bounds `maxSessions` (default 40, max 200), `maxMessagesPerSession` (default 40, max 200), `maxCharsPerMessage` (default 2000, max 8000), and `maxTotalChars` (default 120000, max 500000). Most recently updated sessions are prioritized first.
+- **Host security boundaries & fallback**: Read-only access confined to fixed roots, rejects escaping symlinks, bounds raw/compressed file sizes, and redacts common API keys, tokens, Bearer/Basic headers, JWTs, and private key blocks before crossing IPC. Calls on Web throw a desktop-only error; older desktop hosts throw `HOST_UPGRADE_REQUIRED`.
+
+```ts
+const sources = await context.agentSessions.listSources();
+const { scannedAt, sessions } = await context.agentSessions.scan({
+  sources: sources.filter((item) => item.available).map((item) => item.source),
+  since: lastSyncedAt,
+  maxSessions: 40,
+});
+```
 
 ---
 

@@ -186,64 +186,85 @@ export const WorkspaceSidebarAndList = ({
         )}
       >
         {(runtime.isDesktop || visibleActivePane === "notebooks") && (
-          <Suspense fallback={<PaneLoadingFallback label={t("workspace.loading.notebooks")} />}>
-            <NotebookPane
-              sidebar={prefs.sidebar}
-              notebooks={queries.notebooks}
-              isLoading={queries.notebooksQuery.isLoading}
-              authRequired={authRequired}
-              user={user}
-              selectedNotebookId={selection.selectedNotebookId}
-              view={memoView}
-              canCreateMemo={queries.canCreateMemo}
-              isCreatingMemo={mutations.createMemoMutation.isPending}
-              onSelect={nav.handleSelectNotebook}
-              onCreateMemo={mutations.handleCreateMemo}
-              onCreateNotebook={mutations.handleCreateNotebook}
-              onRenameNotebook={mutations.handleRenameNotebook}
-              onImportMarkdown={(notebookId) => runtime.noteImport.open("markdown", notebookId)}
-              onEditNotebookAppearance={setAppearanceNotebook}
-              onToggleAllNotes={mutations.handleToggleAllNotes}
-              onDeleteNotebook={mutations.handleDeleteNotebook}
-              onMoveNotebook={mutations.handleMoveNotebook}
-              onMoveMemos={selectionActions.handleMoveDraggedMemos}
-              onBackToList={nav.handleSelectAllMemos}
-              isPluginPanelActive={rightView === "plugin-panel"}
-              showSharedWithMe={queries.showSharedWithMeEntry}
-              onOpenSharedWithMe={nav.handleOpenSharedWithMe}
-              onLogout={onLogout}
-              isLoggingOut={isLoggingOut}
-              imageCompressionEnabled={prefs.imageCompressionEnabled}
-              onImageCompressionChange={prefs.setImageCompressionEnabled}
-              syncSummary={queuedSync.syncSummary}
-              isOnline={isOnline}
-              isSyncingQueuedChanges={queuedSync.isSyncingQueuedChanges}
-              onSyncQueuedChanges={() => void queuedSync.runQueuedSync()}
-              onDiscardConflicts={() => {
-                // Only a discard that ran changes what note windows show.
-                if (!isOnline) return;
-                void queuedSync.discardConflictsNow().then(
-                  () => noteWindows.forwardSyncToNoteWindows(null),
-                  (error) => console.error("Failed to discard sync conflicts", error),
-                );
-              }}
-              onOpenAssets={nav.handleOpenAssets}
-              onOpenTags={nav.handleOpenTags}
-              onOpenTemplates={nav.handleOpenTemplates}
-              onOpenImport={() => runtime.noteImport.open(undefined, queries.createMemoNotebookId ?? queries.defaultMemoNotebookId ?? "")}
-              pluginHost={plugin.pluginHost}
-              onOpenPluginManager={nav.handleOpenPluginManager}
-              onOpenSettings={nav.handleOpenSettings}
-              onOpenTrash={nav.handleOpenTrash}
-              onEmptyTrash={mutations.handleEmptyTrash}
-              demoMode={demoMode}
-              onResetDemo={onOpenResetDemo}
-              isResettingDemo={runtime.resetDemoMutation.isPending}
-              collapsed={desktopNotebookSidebarCollapsed}
-              onToggleCollapsed={() => prefs.setNotebookSidebarCollapsed(!prefs.notebookSidebarCollapsed)}
-              collapseShortcutLabel={formatShortcutBinding(prefs.shortcutSettings.toggleSidebar)}
-            />
-          </Suspense>
+          <div className="flex h-full min-h-0 flex-col overflow-hidden">
+            {plugin.sidebarViews.length > 0 ? (
+              <PluginSidebarMobileSwitcher
+                views={plugin.sidebarViews}
+                activeViewKey={plugin.activeSidebarViewKey}
+                onSelectNotes={plugin.closePluginSidebarView}
+                onSelectView={plugin.selectPluginSidebarView}
+              />
+            ) : null}
+            {plugin.activeSidebarView ? (
+              <PluginSidebarViewPane
+                key={plugin.activeSidebarViewKey ?? `${plugin.activeSidebarView.pluginId}:${plugin.activeSidebarView.id}`}
+                host={plugin.pluginHost}
+                view={plugin.activeSidebarView}
+                onClose={plugin.closePluginSidebarView}
+              />
+            ) : (
+              <div className="min-h-0 flex-1 overflow-hidden">
+                <Suspense fallback={<PaneLoadingFallback label={t("workspace.loading.notebooks")} />}>
+                  <NotebookPane
+                    sidebar={prefs.sidebar}
+                    notebooks={queries.notebooks}
+                    isLoading={queries.notebooksQuery.isLoading}
+                    authRequired={authRequired}
+                    user={user}
+                    selectedNotebookId={selection.selectedNotebookId}
+                    view={memoView}
+                    canCreateMemo={queries.canCreateMemo}
+                    isCreatingMemo={mutations.createMemoMutation.isPending}
+                    onSelect={nav.handleSelectNotebook}
+                    onCreateMemo={mutations.handleCreateMemo}
+                    onCreateNotebook={mutations.handleCreateNotebook}
+                    onRenameNotebook={mutations.handleRenameNotebook}
+                    onImportMarkdown={(notebookId) => runtime.noteImport.open("markdown", notebookId)}
+                    onEditNotebookAppearance={setAppearanceNotebook}
+                    onToggleAllNotes={mutations.handleToggleAllNotes}
+                    onDeleteNotebook={mutations.handleDeleteNotebook}
+                    onMoveNotebook={mutations.handleMoveNotebook}
+                    onMoveMemos={selectionActions.handleMoveDraggedMemos}
+                    onBackToList={nav.handleSelectAllMemos}
+                    isPluginPanelActive={rightView === "plugin-panel"}
+                    showSharedWithMe={queries.showSharedWithMeEntry}
+                    onOpenSharedWithMe={nav.handleOpenSharedWithMe}
+                    onLogout={onLogout}
+                    isLoggingOut={isLoggingOut}
+                    imageCompressionEnabled={prefs.imageCompressionEnabled}
+                    onImageCompressionChange={prefs.setImageCompressionEnabled}
+                    syncSummary={queuedSync.syncSummary}
+                    isOnline={isOnline}
+                    isSyncingQueuedChanges={queuedSync.isSyncingQueuedChanges}
+                    onSyncQueuedChanges={() => void queuedSync.runQueuedSync()}
+                    onDiscardConflicts={() => {
+                      // Only a discard that ran changes what note windows show.
+                      if (!isOnline) return;
+                      void queuedSync.discardConflictsNow().then(
+                        () => noteWindows.forwardSyncToNoteWindows(null),
+                        (error) => console.error("Failed to discard sync conflicts", error),
+                      );
+                    }}
+                    onOpenAssets={nav.handleOpenAssets}
+                    onOpenTags={nav.handleOpenTags}
+                    onOpenTemplates={nav.handleOpenTemplates}
+                    onOpenImport={() => runtime.noteImport.open(undefined, queries.createMemoNotebookId ?? queries.defaultMemoNotebookId ?? "")}
+                    pluginHost={plugin.pluginHost}
+                    onOpenPluginManager={nav.handleOpenPluginManager}
+                    onOpenSettings={nav.handleOpenSettings}
+                    onOpenTrash={nav.handleOpenTrash}
+                    onEmptyTrash={mutations.handleEmptyTrash}
+                    demoMode={demoMode}
+                    onResetDemo={onOpenResetDemo}
+                    isResettingDemo={runtime.resetDemoMutation.isPending}
+                    collapsed={desktopNotebookSidebarCollapsed}
+                    onToggleCollapsed={() => prefs.setNotebookSidebarCollapsed(!prefs.notebookSidebarCollapsed)}
+                    collapseShortcutLabel={formatShortcutBinding(prefs.shortcutSettings.toggleSidebar)}
+                  />
+                </Suspense>
+              </div>
+            )}
+          </div>
         )}
         {!hideSidebarPane && !desktopNotebookSidebarCollapsed && (
           <div

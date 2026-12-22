@@ -240,7 +240,6 @@ export const WorkspaceApp = ({
       }
     },
   });
-  const prefs = useWorkspacePreferences(preferenceScope);
   const { noteProse, updateNoteProse } = useNoteProse({ demoMode });
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [mobileNotebookPickerOpen, setMobileNotebookPickerOpen] = useState(false);
