@@ -21,6 +21,7 @@ EdgeEver supports **client plugins (JavaScript)** and **code-free themes (declar
   - [7. Events (`PluginEventMap`)](#7-events-plugineventmap)
   - [8. Standard Error Codes (`PLUGIN_API_ERROR_CODES`)](#8-standard-error-codes-plugin_api_error_codes)
   - [9. Local AI Agent Session Scanning (`agentSessions`)](#9-local-ai-agent-session-scanning-agentsessions)
+  - [10. Execution Progress & Logging (`ui.withProgress` + `logger`)](#10-execution-progress--logging-uiwithprogress--logger)
 - [Code-Free Themes (Theme Manifest)](#code-free-themes-theme-manifest)
 - [Packaging, Distribution & Local Testing](#packaging-distribution--local-testing)
 
@@ -229,6 +230,32 @@ const { scannedAt, sessions } = await context.agentSessions.scan({
   since: lastSyncedAt,
   maxSessions: 40,
 });
+```
+
+### 10. Execution Progress & Logging (`ui.withProgress` + `logger`)
+
+- **Host default fallback**: Running commands share live state across the plugin detail view and toolbar menu with spinner feedback. Any command running longer than 600ms without calling `withProgress` automatically surfaces a subtle bottom-right progress card, and failures include a direct "View logs" shortcut.
+- **Structured progress & cancellation (`context.ui.withProgress`)**: Requires no extra permission (max 3 concurrent explicit progress tasks per plugin) and cleans up automatically when the returned Promise settles or the plugin deactivates. `progress.report({ message?, percent? })` supports both indeterminate messages and determinate `0–100` bars; `cancellable: true` exposes a Cancel button wired to the `AbortSignal` passed to your task (compatible directly with `context.ai.generate`, `transcribeMedia`, and `network.fetch`).
+- **Structured logs & error details (`context.logger`)**: Requires no extra permission and provides `debug`, `info`, `warn`, and `error(message, detail?)`. Passing an `Error` instance (or an object containing an `error` field) automatically extracts error name, `code`, `stack`, and `cause` chains with built-in secret redaction. The host also records activation, command lifecycle, progress steps, and uncaught errors automatically. Logs stay device-local in IndexedDB (capped at 300 entries per plugin) and are inspectable/copyable under **Plugin Details → Logs**.
+- **Progressive enhancement**: Guard with `context.ui.withProgress ? ... : ...` and `context.logger?.info(...)` to stay compatible with older EdgeEver hosts.
+
+```ts
+await context.ui.withProgress(
+  { title: "Scan & consolidate", message: "Preparing…", cancellable: true },
+  async (progress, signal) => {
+    context.logger.info("Starting scan", { trigger: "manual" });
+    progress.report({ message: "Scanning sessions…", percent: 25 });
+    const scan = await context.agentSessions.scan({ maxSessions: 40 });
+    if (signal.aborted) return;
+    progress.report({ message: `Summarizing ${scan.sessions.length} sessions…`, percent: 70 });
+    try {
+      await context.ai.generate({ system: "...", prompt: "...", signal });
+    } catch (error) {
+      context.logger.error("AI consolidation failed", { sessionCount: scan.sessions.length, error });
+      throw error;
+    }
+  },
+);
 ```
 
 ---

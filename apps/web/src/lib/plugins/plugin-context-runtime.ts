@@ -101,7 +101,7 @@ export const createPluginRuntimeContext = (
   deps: PluginRuntimeContextDeps,
 ): Pick<
   PluginContext,
-  "ai" | "agentSessions" | "commands" | "schedules" | "events" | "storage" | "secrets" | "editor" | "settings" | "network" | "ui"
+  "logger" | "ai" | "agentSessions" | "commands" | "schedules" | "events" | "storage" | "secrets" | "editor" | "settings" | "network" | "ui"
 > => {
   const {
     manifest,

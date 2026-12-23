@@ -21,6 +21,7 @@ EdgeEver 支持 **客户端插件（JavaScript）** 与 **无代码主题扩展�
   - [7. 事件清单（`PluginEventMap`）](#7-事件清单plugineventmap)
   - [8. 标准错误码（`PLUGIN_API_ERROR_CODES`）](#8-标准错误码plugin_api_error_codes)
   - [9. 本机 AI Agent 会话只读扫描（`agentSessions`）](#9-本机-ai-agent-会话只读扫描agentsessions)
+  - [10. 执行进度与日志记录（`ui.withProgress` + `logger`）](#10-执行进度与日志记录uiwithprogress--logger)
 - [无代码主题扩展（Theme Manifest）](#无代码主题扩展theme-manifest)
 - [打包、分发与本地调试](#打包分发与本地调试)
 
@@ -229,6 +230,32 @@ const { scannedAt, sessions } = await context.agentSessions.scan({
   since: lastSyncedAt,
   maxSessions: 40,
 });
+```
+
+### 10. 执行进度与日志记录（`ui.withProgress` + `logger`）
+
+- **宿主默认兜底**：点击插件命令时，详情页按钮与工具栏菜单自动共享运行态并展示 loading 旋转态；超过 600ms 且插件未显式调用 `withProgress` 的长命令，宿主会自动在右下角浮现通用运行中卡片，失败时附带「查看日志」入口。
+- **精细进度与取消（`context.ui.withProgress`）**：无需额外权限，单插件最多并发 3 个显式进度任务；Promise 结束或插件停用/卸载时自动回收。`progress.report({ message?, percent? })` 支持不定进度（仅文案）与确定进度（`0–100`）；`cancellable: true` 时提供取消按钮，透传的 `AbortSignal` 可直接交给 `context.ai.generate` / `transcribeMedia` / `network.fetch`。
+- **结构化日志与错误详情（`context.logger`）**：无需额外权限，提供 `debug` / `info` / `warn` / `error(message, detail?)`。`detail` 可直接传 `Error` 对象或含 `error` 字段的普通对象，宿主自动提取错误名、错误码、`stack` 与 `cause` 链并对常见密钥/Token 脱敏。宿主同时自动记录插件激活、命令起止、进度阶段及未捕获异常；日志仅存于本机 IndexedDB（每插件上限 300 条），用户可在「插件详情 → 日志」按级别筛选、展开完整错误堆栈并一键复制。
+- **旧宿主渐进增强**：插件可使用 `context.ui.withProgress ? await context.ui.withProgress(...) : await run()` 与 `context.logger?.info(...)` 保持对旧版本 EdgeEver 的向后兼容。
+
+```ts
+await context.ui.withProgress(
+  { title: "扫描并整合", message: "准备扫描…", cancellable: true },
+  async (progress, signal) => {
+    context.logger.info("开始扫描任务", { trigger: "manual" });
+    progress.report({ message: "正在扫描会话…", percent: 25 });
+    const scan = await context.agentSessions.scan({ maxSessions: 40 });
+    if (signal.aborted) return;
+    progress.report({ message: `正在整合 ${scan.sessions.length} 条会话…`, percent: 70 });
+    try {
+      await context.ai.generate({ system: "...", prompt: "...", signal });
+    } catch (error) {
+      context.logger.error("AI 整合失败", { sessionCount: scan.sessions.length, error });
+      throw error;
+    }
+  },
+);
 ```
 
 ---
