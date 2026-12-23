@@ -1382,6 +1382,10 @@ export const pl = {
     sourcePlaceholder: "https://github.com/owner/edgeever-plugin",
     install: "Zainstaluj",
     restoreFailed: "Nie udało się przywrócić niektórych wtyczek lub motywów. Sprawdź poniższe błędy i spróbuj ponownie.",
+    platform: {
+      desktopOnly: "Tylko w wersji na komputer",
+      unsupported: "Niedostępne na tej platformie",
+    },
     installing: "Instalowanie…",
     empty: "W tym obszarze roboczym nie zainstalowano jeszcze wtyczek ani motywów.",
     syncDescription: "Lista zainstalowanych wtyczek synchronizuje się między urządzeniami. AI wtyczek podąża za bieżącym trybem Agenta (wbudowany lub lokalny agent).",
@@ -4400,5 +4404,14 @@ export const pl = {
       diagramReadOnly: "Diagram tylko do odczytu",
       diagramReadOnlyHint: "Diagramy wizualne można obecnie edytować w wersji Web i desktopowej.",
     },
+  },
+  legal: {
+    title: "Licencja open source i nota prawna",
+    summary: "To oprogramowanie jest udostępniane na licencji GNU Affero General Public License v3.0 (AGPL-3.0) BEZ ŻADNEJ GWARANCJI. Możesz z niego korzystać, modyfikować je i rozpowszechniać na warunkach AGPL-3.0.",
+    networkSourceOffer: "Zgodnie z sekcją 13 licencji AGPL-3.0 każdy operator udostępniający zmodyfikowaną wersję przez sieć musi bezpłatnie udostępnić użytkownikom pełny odpowiadający kod źródłowy.",
+    viewLicense: "Zobacz licencję AGPL-3.0",
+    sourceCode: "Kod źródłowy",
+    trademarkPolicy: "Polityka znaków towarowych",
+    noWarrantyShort: "AGPL-3.0 · Brak gwarancji",
   },
 } as const;

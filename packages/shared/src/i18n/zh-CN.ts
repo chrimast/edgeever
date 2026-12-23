@@ -1393,6 +1393,10 @@ export const zhCN = {
     sourcePlaceholder: "https://github.com/owner/edgeever-plugin",
     install: "安装",
     restoreFailed: "部分插件或主题未能恢复，请查看错误原因后重试。",
+    platform: {
+      desktopOnly: "仅桌面版可用",
+      unsupported: "不支持当前平台",
+    },
     installing: "安装中…",
     empty: "这个工作区还没有安装插件或主题。",
     syncDescription: "已安装插件清单支持跨设备同步。插件的 AI 能力跟随当前 Agent 运行模式（内置 Agent 或本机 Agent）。",
@@ -4410,5 +4414,14 @@ export const zhCN = {
       diagramReadOnly: "图表暂为只读",
       diagramReadOnlyHint: "可视化图表目前请在 Web 或桌面端编辑。",
     },
+  },
+  legal: {
+    title: "开源许可与法律声明",
+    summary: "本软件依据 GNU Affero General Public License v3.0（AGPL-3.0）发布，按原样提供，不附带任何担保；你可以依据该许可协议的条件使用、修改并再分发本软件。",
+    networkSourceOffer: "通过网络对外提供修改版服务时，运营者须依据 AGPL-3.0 第 13 条向所有用户免费提供对应的完整源代码。",
+    viewLicense: "查看 AGPL-3.0 协议",
+    sourceCode: "获取源代码",
+    trademarkPolicy: "商标与品牌规范",
+    noWarrantyShort: "AGPL-3.0 开源 · 无担保",
   },
 } as const;
