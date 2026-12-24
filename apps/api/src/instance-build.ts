@@ -1,3 +1,5 @@
+import releaseSummary from "../../../release-summary.json";
+
 declare const __EDGEEVER_INSTANCE_BUILD_ID__: string;
 declare const __EDGEEVER_INSTANCE_APP_VERSION__: string;
 

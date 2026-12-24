@@ -21,6 +21,7 @@ import { classifyLoginError, getLoginProblemMessageKey } from "@/lib/login-error
 import { EVERNOTE_MIGRATION_PATH } from "@/lib/routes";
 import { syncPublishedNoteBodyFont } from "@/lib/published-note-body-font";
 import { getNoteWindowMemoId } from "@/lib/desktop-note-windows";
+import { resetRememberedCodeBlockLanguage } from "@/lib/code-block-language-memory";
 import { ApiRequestError, getMfaChallenge } from "@edgeever/client";
 import type { AuthSession, MfaChallenge } from "@edgeever/shared";
 import { twoFactorErrorKey } from "@/components/two-factor/TwoFactorSteps";
@@ -54,6 +55,7 @@ const PublicSharePage = lazy(() => import("@/components/PublicSharePage").then((
 const PublicTableFormPage = lazy(() => import("@/components/PublicTableFormPage").then((module) => ({ default: module.PublicTableFormPage })));
 const NoteWindowApp = lazy(() => import("@/components/NoteWindowApp").then((module) => ({ default: module.NoteWindowApp })));
 const NotebookSiteManagementPage = lazy(() => import("@/components/NotebookSiteManagementPage").then((module) => ({ default: module.NotebookSiteManagementPage })));
+const OAuthAuthorizePage = lazy(() => import("@/components/OAuthAuthorizePage").then((module) => ({ default: module.OAuthAuthorizePage })));
 
 const AuthLoadingScreen = ({ title = "EdgeEver", detail }: { title?: string; detail?: string }) => (
   <div className="flex h-[100dvh] items-center justify-center bg-slate-50 px-6 text-center text-slate-700">
@@ -83,7 +85,13 @@ const EvernoteMigrationRoute = () => {
   );
 };
 
-const AuthenticatedWorkspace = ({ siteManagement = false }: { siteManagement?: boolean }) => {
+const AuthenticatedWorkspace = ({
+  siteManagement = false,
+  oauthAuthorize = false,
+}: {
+  siteManagement?: boolean;
+  oauthAuthorize?: boolean;
+}) => {
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
   const desktopBridge = window.edgeeverDesktop;
@@ -116,6 +124,12 @@ const AuthenticatedWorkspace = ({ siteManagement = false }: { siteManagement?: b
     if (!desktopAccountId || isDemoSession) return;
     void syncPublishedNoteBodyFont();
   }, [desktopAccountId, isDemoSession]);
+
+  const sessionUserId = sessionQuery.data?.user?.id ?? null;
+  useEffect(() => {
+    // Code block language memory lasts for one editing session only.
+    resetRememberedCodeBlockLanguage();
+  }, [sessionUserId]);
 
   useEffect(() => {
     if (!desktopBridge?.isAvailable || sessionQuery.isLoading) return;
@@ -340,7 +354,9 @@ const AuthenticatedWorkspace = ({ siteManagement = false }: { siteManagement?: b
         </div>
       )}
       <Suspense fallback={<AuthLoadingScreen />}>
-        {siteManagement ? <NotebookSiteManagementPage /> : <WorkspaceApp
+        {oauthAuthorize ? (
+          <OAuthAuthorizePage user={session.user} />
+        ) : siteManagement ? <NotebookSiteManagementPage /> : <WorkspaceApp
           key={JSON.stringify([getConfiguredDesktopApiBaseUrl(), session.user?.id])}
           authRequired={session.authRequired}
           demoMode={session.demoMode}
@@ -384,6 +400,7 @@ export const App = () => {
           <Route path="/" element={<AuthenticatedWorkspace />} />
           <Route path="/notes/:memoId" element={<AuthenticatedWorkspace />} />
           <Route path="/settings" element={<AuthenticatedWorkspace />} />
+          <Route path="/oauth/authorize" element={<AuthenticatedWorkspace oauthAuthorize />} />
           <Route path="/notebooks/:notebookId/site" element={<AuthenticatedWorkspace siteManagement />} />
           <Route path="/plugins" element={<AuthenticatedWorkspace />} />
           <Route path="/plugins/:pluginId" element={<AuthenticatedWorkspace />} />

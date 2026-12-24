@@ -250,7 +250,7 @@ const runSlashCommand = ({
     case "ordered-list": chain.toggleOrderedList().run(); break;
     case "task-list": chain.toggleTaskList().run(); break;
     case "blockquote": chain.toggleBlockquote().run(); break;
-    case "code-block": chain.setCodeBlock().run(); break;
+    case "code-block": chain.setCodeBlock({ language: getPreferredCodeBlockLanguage() }).run(); break;
     case "divider": chain.setHorizontalRule().run(); break;
     case "fold": chain.setDetails().run(); break;
     case "table": chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(); break;
