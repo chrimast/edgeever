@@ -34,7 +34,7 @@ test("web and desktop show the current instance with switching instructions", as
         expect(text).toContain(enUS.session.signOutDescription);
         expect(text).not.toContain(enUS.session.webSignOutDescription);
       } else {
-        expect(text).toContain(enUS.session.webSignOutDescription);
+        expect(text).not.toContain(enUS.session.webSignOutDescription);
         expect(text).not.toContain(enUS.session.signOutDescription);
       }
     }

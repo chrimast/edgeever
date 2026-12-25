@@ -628,7 +628,7 @@ export const NotebookPane = ({
               {renderShortcuts(true)}
               <div className="mt-auto flex flex-col items-center gap-1 border-t border-slate-200/80 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
                 <SidebarRailButton
-                  icon={<CircleUserRound className="h-4 w-4" />}
+                  icon={profileIcon}
                   label={t("notebookPane.profile")}
                   notice={deployedUpdateUnseen}
                   onClick={onOpenSettings}
@@ -680,7 +680,7 @@ export const NotebookPane = ({
               aria-label={t("notebookPane.profile")}
             >
               <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
-                <CircleUserRound className="h-4 w-4" />
+                {profileIcon}
                 {deployedUpdateUnseen ? <span className="absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full bg-emerald-500 ring-2 ring-[var(--workspace-sidebar)]" /> : null}
               </span>
               <span className="min-w-0 flex-1 truncate">{t("notebookPane.profile")}</span>
