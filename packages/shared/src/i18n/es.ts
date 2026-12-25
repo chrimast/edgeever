@@ -2415,7 +2415,20 @@ export const es = {
     }
   },
   "accountInfo": {
-    "title": "Cuenta actual"
+    "title": "Cuenta actual",
+    "cloudService": "Servicio gestionado",
+    "cloudBilling": "Plan y facturación",
+    "cloudUpgrade": "Elegir plan",
+    "cloudTrial": "Prueba",
+    "cloudTierBadge": {
+      "trial": "Prueba",
+      "free": "Free"
+    },
+    "cloudPlans": {
+      "free": "Free",
+      "pro": "Pro",
+      "ultra": "Ultra"
+    }
   },
   "systemInfo": {
     "title": "Información del sistema",
@@ -2457,6 +2470,7 @@ export const es = {
       "web": "Web"
     },
     "deploymentPlatform": "Plataforma de implementación",
+    "serviceEdition": "Tipo de servicio",
     "deploymentPlatforms": {
       "cloudflare": "Cloudflare",
       "docker": "Docker",
@@ -2518,6 +2532,7 @@ export const es = {
     "copyFailed": "Error al copiar. Comprueba los permisos del portapapeles e inténtalo de nuevo.",
     "copyFieldLabel": "Campo",
     "copyValueLabel": "Valor",
+    "clientAheadOfCloudInstance": "Este cliente es más reciente que la instancia de EdgeEver Cloud conectada. Las actualizaciones del servidor se aplican automáticamente; vuelve a comprobarlo en breve.",
     "clientAheadOfInstanceByPlatform": {
       "cloudflare": "Este cliente es más reciente que la instancia en la nube conectada. Puedes esperar a la actualización automática diaria de la instancia o ejecutar el flujo de trabajo Update deployed EdgeEver.",
       "docker": "Este cliente es más reciente que la instancia en la nube conectada. Puedes esperar a la actualización automática diaria de la instancia o ejecutar ./update.sh en el directorio de instalación (por defecto ~/edgeever).",
@@ -3819,6 +3834,7 @@ export const es = {
     "deleteCodeBlock": "Eliminar bloque de código",
     "deleteCodeBlockConfirmTitle": "¿Eliminar bloque de código?",
     "deleteCodeBlockConfirmDescription": "Solo se eliminará el bloque de código seleccionado. Los bloques adyacentes y el resto del contenido de la nota se conservarán.",
+    "insertBlankLineBetweenCodeBlocks": "Insertar una línea en blanco entre bloques de código",
     "codeCopied": "Copiado",
     "codeCopyFailed": "Error al copiar",
     "codeLanguage": "Lenguaje de programación",

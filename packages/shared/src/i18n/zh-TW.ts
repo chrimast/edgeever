@@ -2267,6 +2267,19 @@ export const zhTW = {
   },
   accountInfo: {
     title: "目前帳號",
+    cloudService: "託管服務",
+    cloudBilling: "管理方案與帳單",
+    cloudUpgrade: "選擇方案",
+    cloudTrial: "試用中",
+    cloudTierBadge: {
+      trial: "試用",
+      free: "Free",
+    },
+    cloudPlans: {
+      free: "Free",
+      pro: "Pro",
+      ultra: "Ultra",
+    },
   },
   systemInfo: {
     title: "系統資訊",
@@ -2308,6 +2321,7 @@ export const zhTW = {
       web: "網頁",
     },
     deploymentPlatform: "部署平臺",
+    serviceEdition: "服務類型",
     deploymentPlatforms: {
       cloudflare: "Cloudflare",
       docker: "Docker",
@@ -2369,6 +2383,7 @@ export const zhTW = {
     copyFailed: "複製失敗，請檢查剪貼簿許可權後重試。",
     copyFieldLabel: "專案",
     copyValueLabel: "資訊",
+    clientAheadOfCloudInstance: "當前客戶端版本高於雲端實例。EdgeEver Cloud 將自動完成服務端更新，請稍後再試。",
     clientAheadOfInstanceByPlatform: {
       cloudflare: "當前客戶端版本高於雲端例項。可等待每天自動更新，或手動執行 Update deployed EdgeEver 工作流。",
       docker: "當前客戶端版本高於雲端例項。可等待每天自動更新，或在安裝目錄執行 ./update.sh（預設 ~/edgeever）。",
@@ -3631,6 +3646,7 @@ export const zhTW = {
     deleteCodeBlock: "刪除程式碼區塊",
     deleteCodeBlockConfirmTitle: "確認刪除程式碼區塊？",
     deleteCodeBlockConfirmDescription: "僅刪除目前選取的程式碼區塊，不會影響相鄰程式碼區塊或筆記中的其他內容。",
+    insertBlankLineBetweenCodeBlocks: "在程式碼區塊之間插入空行",
     codeCopied: "已複製",
     codeCopyFailed: "複製失敗",
     codeLanguage: "程式碼語言",

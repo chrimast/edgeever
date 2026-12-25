@@ -2256,6 +2256,19 @@ export const ja = {
   },
   accountInfo: {
     title: "現在のアカウント",
+    cloudService: "マネージドサービス",
+    cloudBilling: "プランと請求",
+    cloudUpgrade: "プランを選択",
+    cloudTrial: "トライアル中",
+    cloudTierBadge: {
+      trial: "試用",
+      free: "Free",
+    },
+    cloudPlans: {
+      free: "Free",
+      pro: "Pro",
+      ultra: "Ultra",
+    },
   },
   systemInfo: {
     title: "システム情報",
@@ -2297,6 +2310,7 @@ export const ja = {
       web: "Web",
     },
     deploymentPlatform: "デプロイプラットフォーム",
+    serviceEdition: "サービス種別",
     deploymentPlatforms: {
       cloudflare: "Cloudflare",
       docker: "Docker",
@@ -2358,6 +2372,7 @@ export const ja = {
     copyFailed: "コピーに失敗しました。クリップボードの権限を確認して、もう一度お試しください。",
     copyFieldLabel: "項目",
     copyValueLabel: "情報",
+    clientAheadOfCloudInstance: "このクライアントは接続中の EdgeEver Cloud インスタンスより新しいです。サーバー更新は自動的に反映されるため、しばらくしてから再度ご確認ください。",
     clientAheadOfInstanceByPlatform: {
       cloudflare: "このクライアントは接続中のクラウドインスタンスより新しいです。毎日の自動インスタンス更新を待つか、Update deployed EdgeEver ワークフローを実行できます。",
       docker: "このクライアントは接続中のクラウドインスタンスより新しいです。毎日の自動インスタンス更新を待つか、インストールディレクトリで ./update.sh を実行できます（既定は ~/edgeever）。",
@@ -3621,6 +3636,7 @@ export const ja = {
     deleteCodeBlock: "コードブロックを削除",
     deleteCodeBlockConfirmTitle: "コードブロックを削除しますか？",
     deleteCodeBlockConfirmDescription: "選択したコードブロックのみを削除します。隣接するコードブロックやノートの他の内容は保持されます。",
+    insertBlankLineBetweenCodeBlocks: "コードブロックの間に空行を挿入",
     codeCopied: "コピーしました",
     codeCopyFailed: "コピーに失敗",
     codeLanguage: "コード言語",

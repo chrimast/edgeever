@@ -2415,7 +2415,20 @@ export const fr = {
     }
   },
   accountInfo: {
-    title: "Compte actuel"
+    title: "Compte actuel",
+    cloudService: "Service géré",
+    cloudBilling: "Forfait et facturation",
+    cloudUpgrade: "Choisir un forfait",
+    cloudTrial: "Essai",
+    cloudTierBadge: {
+      trial: "Essai",
+      free: "Free",
+    },
+    cloudPlans: {
+      free: "Free",
+      pro: "Pro",
+      ultra: "Ultra",
+    },
   },
   systemInfo: {
     title: "Informations système",
@@ -2457,6 +2470,7 @@ export const fr = {
       web: "Web"
     },
     deploymentPlatform: "Plateforme de déploiement",
+    serviceEdition: "Type de service",
     deploymentPlatforms: {
       cloudflare: "Cloudflare",
       docker: "Docker",
@@ -2518,6 +2532,7 @@ export const fr = {
     copyFailed: "Échec de la copie. Vérifiez les autorisations du presse-papiers et réessayez.",
     copyFieldLabel: "Champ",
     copyValueLabel: "Valeur",
+    clientAheadOfCloudInstance: "Ce client est plus récent que l'instance EdgeEver Cloud connectée. Les mises à jour serveur sont déployées automatiquement ; veuillez réessayer sous peu.",
     clientAheadOfInstanceByPlatform: {
       cloudflare: "Ce client est plus récent que l'instance cloud connectée. Vous pouvez attendre la mise à jour automatique quotidienne de l'instance ou exécuter le workflow « Update deployed EdgeEver ».",
       docker: "Ce client est plus récent que l'instance cloud connectée. Vous pouvez attendre la mise à jour automatique quotidienne de l'instance ou exécuter ./update.sh dans le dossier d'installation (par défaut ~/edgeever).",
@@ -3819,6 +3834,7 @@ export const fr = {
     deleteCodeBlock: "Supprimer le bloc de code",
     deleteCodeBlockConfirmTitle: "Supprimer le bloc de code ?",
     deleteCodeBlockConfirmDescription: "Seul le bloc de code sélectionné sera supprimé. Les blocs adjacents et le reste du contenu de la note seront conservés.",
+    insertBlankLineBetweenCodeBlocks: "Insérer une ligne vide entre les blocs de code",
     codeCopied: "Copié",
     codeCopyFailed: "Échec de la copie",
     codeLanguage: "Langage du code",

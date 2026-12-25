@@ -43,6 +43,7 @@ import {
   useCommandSuggestionMenu,
   type CommandSuggestionMenuHandle,
 } from "./command-menu-scroll";
+import { getPreferredCodeBlockLanguage } from "@/lib/code-block";
 
 export type SlashCommandId =
   | "ai"

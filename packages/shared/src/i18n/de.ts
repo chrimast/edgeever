@@ -2415,7 +2415,20 @@ export const de = {
     }
   },
   "accountInfo": {
-    "title": "Aktuelles Konto"
+    "title": "Aktuelles Konto",
+    "cloudService": "Verwalteter Dienst",
+    "cloudBilling": "Tarif & Abrechnung",
+    "cloudUpgrade": "Tarif wählen",
+    "cloudTrial": "Testphase",
+    "cloudTierBadge": {
+      "trial": "Test",
+      "free": "Free"
+    },
+    "cloudPlans": {
+      "free": "Free",
+      "pro": "Pro",
+      "ultra": "Ultra"
+    }
   },
   "systemInfo": {
     "title": "Systeminformationen",
@@ -2457,6 +2470,7 @@ export const de = {
       "web": "Web"
     },
     "deploymentPlatform": "Bereitstellungsplattform",
+    "serviceEdition": "Diensttyp",
     "deploymentPlatforms": {
       "cloudflare": "Cloudflare",
       "docker": "Docker",
@@ -2518,6 +2532,7 @@ export const de = {
     "copyFailed": "Kopieren fehlgeschlagen. Überprüfen Sie die Berechtigungen für die Zwischenablage und versuchen Sie es erneut.",
     "copyFieldLabel": "Feld",
     "copyValueLabel": "Wert",
+    "clientAheadOfCloudInstance": "Dieser Client ist neuer als die verbundene EdgeEver Cloud-Instanz. Server-Updates werden automatisch ausgerollt – bitte versuchen Sie es bald erneut.",
     "clientAheadOfInstanceByPlatform": {
       "cloudflare": "Dieser Client ist neuer als die verbundene Cloud-Instanz. Sie können auf die tägliche automatische Instanzaktualisierung warten oder den Workflow „Update deployed EdgeEver“ ausführen.",
       "docker": "Dieser Client ist neuer als die verbundene Cloud-Instanz. Sie können auf die tägliche automatische Instanzaktualisierung warten oder ./update.sh im Installationsverzeichnis (Standard: ~/edgeever) ausführen.",
@@ -3819,6 +3834,7 @@ export const de = {
     "deleteCodeBlock": "Codeblock löschen",
     "deleteCodeBlockConfirmTitle": "Codeblock löschen?",
     "deleteCodeBlockConfirmDescription": "Nur der ausgewählte Codeblock wird gelöscht. Benachbarte Codeblöcke und der übrige Inhalt der Notiz bleiben erhalten.",
+    "insertBlankLineBetweenCodeBlocks": "Leerzeile zwischen Codeblöcken einfügen",
     "codeCopied": "Kopiert",
     "codeCopyFailed": "Kopieren fehlgeschlagen",
     "codeLanguage": "Codesprache",
