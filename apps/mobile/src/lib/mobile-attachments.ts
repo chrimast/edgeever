@@ -1,31 +1,30 @@
 import type { createMobileEdgeEverClient } from "@edgeever/client/mobile";
 import type { MobileResourceTarget } from "./mobile-attachment-doc";
 import {
-  docToMarkdown,
-  FILE_ATTACHMENT_NODE_TYPE,
-  getResourceIdFromUrl,
-  PDF_ATTACHMENT_NODE_TYPE,
-  resourceUrlsReferToSameAttachment,
-  type TiptapDoc,
-} from "@edgeever/shared/mobile-native";
-import {
   resolveEffectiveResourceMimeType,
   resolveExportFilename,
   resolveResourceMimeType,
   safeCacheFilename,
 } from "./mobile-attachment-mime";
+export type {
+  MobileAttachmentTarget,
+  MobileImageTarget,
+  MobileResourceTarget,
+} from "./mobile-attachment-doc";
+export {
+  deleteMobileAttachmentFromDoc,
+  deleteMobileResourceFromDoc,
+  getMobileAttachmentTarget,
+  getMobileAttachmentUpdatePayload,
+  getMobileImageTarget,
+  getMobileResourceUpdatePayload,
+  getParagraphAttachmentTarget,
+  parseMobileAttachmentTargetJson,
+  parseMobileResourceTargetJson,
+  renameMobileAttachmentInDoc,
+  renameMobileResourceInDoc,
+} from "./mobile-attachment-doc";
 export { resolveEffectiveResourceMimeType, resolveExportFilename, resolveResourceMimeType };
-
-export type MobileResourceTarget = {
-  filename: string;
-  href: string;
-  kind: "attachment" | "image";
-  mimeType?: string;
-  resourceId: string;
-};
-
-export type MobileAttachmentTarget = MobileResourceTarget & { kind: "attachment" };
-export type MobileImageTarget = MobileResourceTarget & { kind: "image" };
 
 export type AttachmentClient = Pick<ReturnType<typeof createMobileEdgeEverClient>, "getResourceBlob"> & {
   getResourceMetadata?: ReturnType<typeof createMobileEdgeEverClient>["getResourceMetadata"];
@@ -773,8 +772,10 @@ const defaultSaveWithAndroidSaf = async (
 
 /**
  * Download resource to Android's public media/download folders via MediaStore on Android 10+
- * (`Pictures/EdgeEver/` for images, `Movies/EdgeEver/` for videos, `Download/EdgeEver/` for
- * other files), falling back to SAF / system share sheet when unavailable or on other platforms.
+ * (`DCIM/EdgeEver/` for images and videos so Google Photos main timeline and galleries pick them
+ * up immediately, with `Pictures/EdgeEver/` / `Movies/EdgeEver/` and `Download/EdgeEver/`
+ * fallbacks; static WebP/AVIF images are transcoded to JPG/PNG for WeChat picker compatibility),
+ * falling back to SAF / system share sheet when unavailable or on other platforms.
  * Android: the action sheet Modal must be closed before launching system UI (SAF / share sheet /
  * completion Alert) so Android's activity-result channel is free and alerts aren't occluded.
  */
