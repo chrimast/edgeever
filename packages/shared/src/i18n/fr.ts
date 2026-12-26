@@ -2755,7 +2755,7 @@ export const fr = {
     webdavPath: "Dossier de sauvegarde distant",
     webdavUsername: "Nom d'utilisateur",
     webdavPassword: "Mot de passe",
-    webdavSecurityNote: "Lorsque la sauvegarde automatique est activée, les identifiants WebDAV sont enregistrés dans ce navigateur ; le mot de passe n'est jamais envoyé au serveur EdgeEver. Les vérifications automatiques s'exécutent tant que la page EdgeEver ou la PWA est ouverte ; les navigateurs ne peuvent pas garantir l'exécution lorsque l'application est complètement fermée. Votre service WebDAV doit autoriser les requêtes CORS depuis ce domaine.",
+    webdavSecurityNote: "Lorsque la sauvegarde automatique est activée, les identifiants WebDAV sont enregistrés dans ce navigateur ; le mot de passe n'est jamais envoyé au serveur EdgeEver. Les vérifications automatiques s'exécutent tant que la page EdgeEver est ouverte ; les navigateurs ne peuvent pas garantir l'exécution lorsque l'onglet est complètement fermé. Votre service WebDAV doit autoriser les requêtes CORS depuis ce domaine.",
     webdavManualSecurityNote: "L'URL et le nom d'utilisateur sont enregistrés dans ce navigateur ; le mot de passe est utilisé uniquement pour l'opération manuelle en cours et n'est jamais envoyé au serveur EdgeEver. Votre service WebDAV doit autoriser les requêtes CORS depuis ce domaine.",
     webdavEnableAuto: "Activer la sauvegarde automatique",
     webdavInterval: "Fréquence de sauvegarde",
@@ -2980,7 +2980,7 @@ export const fr = {
     reset: "Réinitialiser",
     fetchingLatest: "Récupération des dernières notes",
     fetchEmptyTitle: "Aucune note récupérée pour le moment",
-    fetchEmptyDescription: "Le réseau ou la récupération en arrière-plan de la PWA a peut-être brièvement interrompu la synchronisation. Cela n'est pas considéré comme un carnet vide.",
+    fetchEmptyDescription: "Une coupure réseau ou la reprise depuis l'arrière-plan a peut-être brièvement interrompu la synchronisation. Cela n'est pas considéré comme un carnet vide.",
     retry: "Réessayer",
     trashEmptyTitle: "La corbeille est vide",
     emptyTitle: "Aucune note pour le moment",
@@ -3064,6 +3064,7 @@ export const fr = {
     emptyDescription: "Les images et pièces jointes ajoutées aux notes apparaîtront ici",
     previewImage: "Aperçu de l'image",
     previewPdf: "Aperçu du PDF {{filename}}",
+    editText: "Modifier le fichier texte {{filename}}",
     pdfThumbnail: "Miniature de la première page du PDF : {{filename}}",
     downloadOpen: "Télécharger/ouvrir",
     deletedMemo: "Note supprimée",
@@ -3083,7 +3084,25 @@ export const fr = {
     batchDeleteTitle: "Supprimer {{count}} pièces jointes",
     batchDeleteDescription: "Les {{count}} pièces jointes sélectionnées seront définitivement supprimées du stockage. Les liens associés dans les notes ne s'ouvriront plus. Cette action est irréversible.",
     batchDeletePartial: "{{deleted}} pièces jointes supprimées, mais {{failed}} ont échoué. Les éléments en échec restent sélectionnés pour réessayer.",
-    batchDeleteFailed: "Impossible de supprimer {{failed}} pièces jointes sélectionnées. Veuillez réessayer."
+    batchDeleteFailed: "Impossible de supprimer {{failed}} pièces jointes sélectionnées. Veuillez réessayer.",
+    editor: {
+      loading: "Chargement du texte…",
+      loadFailed: "Impossible de charger ce fichier texte.",
+      saveFailed: "Impossible d'enregistrer ce fichier texte.",
+      tooLarge: "Les fichiers texte de plus de 20 MiB ne peuvent pas être modifiés.",
+      binary: "Ce fichier est binaire ou n'est pas un texte UTF-8 valide.",
+      invalidValue: "Le texte ne peut pas être enregistré en UTF-8.",
+      encoding: "UTF-8",
+      saved: "Enregistré",
+      unsaved: "Modifications non enregistrées",
+      limit: "Limite d'édition du texte : {{size}}",
+      languageUnknown: "Texte",
+      textareaLabel: "Contenu texte de {{filename}}",
+      closeTitle: "Abandonner les modifications non enregistrées ?",
+      closeDescription: "Vos modifications seront perdues.",
+      discardAndClose: "Abandonner et fermer",
+      retry: "Réessayer",
+    }
   },
   tagsDialog: {
     title: "Étiquettes",
@@ -4479,14 +4498,7 @@ export const fr = {
     sidebarWebStoreBadge: "Web Store",
     sidebarAddonsBadge: "Modules",
     sidebarClipper: "Web Clipper",
-    sidebarClipperTitle: "Installer le Web Clipper EdgeEver",
-    iosPrompt: {
-      title: "Ajouter EdgeEver à l'écran d'accueil",
-      subtitle: "Profitez d'une fenêtre plein écran sans distraction avec la fluidité d'une application native.",
-      step1: "Appuyez sur le bouton Partager au bas du navigateur Safari",
-      step2: "Recherchez et sélectionnez « Sur l'écran d'accueil » dans le menu",
-      dismiss: "Compris"
-    }
+    sidebarClipperTitle: "Installer le Web Clipper EdgeEver"
   },
   demo: {
     resetTitle: "Réinitialiser l'environnement de démonstration",

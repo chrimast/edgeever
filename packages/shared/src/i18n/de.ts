@@ -2755,7 +2755,7 @@ export const de = {
     "webdavPath": "Entfernter Sicherungsordner",
     "webdavUsername": "Benutzername",
     "webdavPassword": "Passwort",
-    "webdavSecurityNote": "Wenn die automatische Sicherung aktiviert ist, werden die WebDAV-Zugangsdaten in diesem Browser gespeichert; das Passwort wird niemals an den EdgeEver-Server gesendet. Automatische Prüfungen laufen, während die EdgeEver-Seite oder PWA geöffnet ist; Browser können die Ausführung bei vollständig geschlossener App nicht garantieren. Ihr WebDAV-Dienst muss CORS von dieser Domain erlauben.",
+    "webdavSecurityNote": "Wenn die automatische Sicherung aktiviert ist, werden die WebDAV-Zugangsdaten in diesem Browser gespeichert; das Passwort wird niemals an den EdgeEver-Server gesendet. Automatische Prüfungen laufen, während die EdgeEver-Seite geöffnet ist; Browser können die Ausführung bei vollständig geschlossenem Tab nicht garantieren. Ihr WebDAV-Dienst muss CORS von dieser Domain erlauben.",
     "webdavManualSecurityNote": "URL und Benutzername werden in diesem Browser gespeichert; das Passwort wird nur für den aktuellen manuellen Vorgang verwendet und niemals an den EdgeEver-Server gesendet. Ihr WebDAV-Dienst muss CORS von dieser Domain erlauben.",
     "webdavEnableAuto": "Automatische Sicherung aktivieren",
     "webdavInterval": "Sicherungshäufigkeit",
@@ -2980,7 +2980,7 @@ export const de = {
     "reset": "Zurücksetzen",
     "fetchingLatest": "Neueste Notizen werden abgerufen",
     "fetchEmptyTitle": "Noch keine Notizen abgerufen",
-    "fetchEmptyDescription": "Netzwerk oder PWA-Hintergrundwiederherstellung hat die Synchronisierung möglicherweise kurz unterbrochen. Dies wird nicht als leeres Notizbuch behandelt.",
+    "fetchEmptyDescription": "Ein Netzwerkproblem oder das Fortsetzen aus dem Hintergrund hat die Synchronisierung möglicherweise kurz unterbrochen. Dies wird nicht als leeres Notizbuch behandelt.",
     "retry": "Erneut versuchen",
     "trashEmptyTitle": "Papierkorb ist leer",
     "emptyTitle": "Noch keine Notizen",
@@ -3064,6 +3064,7 @@ export const de = {
     "emptyDescription": "Zu Notizen hinzugefügte Bilder und Anhänge werden hier angezeigt",
     "previewImage": "Bildvorschau",
     "previewPdf": "PDF-Vorschau: {{filename}}",
+    "editText": "Textdatei {{filename}} bearbeiten",
     "pdfThumbnail": "PDF-Erstseitenvorschau: {{filename}}",
     "downloadOpen": "Herunterladen/Öffnen",
     "deletedMemo": "Gelöschte Notiz",
@@ -3083,7 +3084,25 @@ export const de = {
     "batchDeleteTitle": "{{count}} Anhänge löschen",
     "batchDeleteDescription": "Die {{count}} ausgewählten Anhänge werden dauerhaft aus dem Speicher gelöscht. Zugehörige Links in Notizen können nicht mehr geöffnet werden. Dies kann nicht rückgängig gemacht werden.",
     "batchDeletePartial": "{{deleted}} Anhänge gelöscht, aber {{failed}} fehlgeschlagen. Fehlgeschlagene Elemente bleiben für einen erneuten Versuch ausgewählt.",
-    "batchDeleteFailed": "{{failed}} ausgewählte Anhänge konnten nicht gelöscht werden. Bitte versuchen Sie es erneut."
+    "batchDeleteFailed": "{{failed}} ausgewählte Anhänge konnten nicht gelöscht werden. Bitte versuchen Sie es erneut.",
+    "editor": {
+      "loading": "Text wird geladen...",
+      "loadFailed": "Diese Textdatei konnte nicht geladen werden.",
+      "saveFailed": "Diese Textdatei konnte nicht gespeichert werden.",
+      "tooLarge": "Textdateien über 20 MiB können nicht bearbeitet werden.",
+      "binary": "Diese Datei ist binär oder kein gültiger UTF-8-Text.",
+      "invalidValue": "Der Text kann nicht als UTF-8 gespeichert werden.",
+      "encoding": "UTF-8",
+      "saved": "Gespeichert",
+      "unsaved": "Ungespeicherte Änderungen",
+      "limit": "Bearbeitungslimit für Text: {{size}}",
+      "languageUnknown": "Text",
+      "textareaLabel": "Textinhalt von {{filename}}",
+      "closeTitle": "Ungespeicherte Änderungen verwerfen?",
+      "closeDescription": "Ihre Änderungen gehen verloren.",
+      "discardAndClose": "Verwerfen und schließen",
+      "retry": "Erneut versuchen"
+    }
   },
   "tagsDialog": {
     "title": "Tags",
@@ -4482,14 +4501,7 @@ export const de = {
     "sidebarWebStoreBadge": "Web Store",
     "sidebarAddonsBadge": "Add-ons",
     "sidebarClipper": "Web Clipper",
-    "sidebarClipperTitle": "EdgeEver Web Clipper installieren",
-    "iosPrompt": {
-      "title": "EdgeEver zum Home-Bildschirm hinzufügen",
-      "subtitle": "Genießen Sie ein ablenkungsfreies Vollbildfenster mit der Flüssigkeit einer nativen App.",
-      "step1": "Tippen Sie unten im Safari-Browser auf die Teilen-Schaltfläche",
-      "step2": "Suchen und wählen Sie im Menü „Zum Home-Bildschirm“",
-      "dismiss": "Verstanden"
-    }
+    "sidebarClipperTitle": "EdgeEver Web Clipper installieren"
   },
   "demo": {
     "resetTitle": "Demo-Umgebung zurücksetzen",

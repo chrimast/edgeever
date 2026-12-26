@@ -9,7 +9,7 @@ Authenticode 签名，因此 Windows SmartScreen、杀毒软件或组织策略�
 
 - 仅从 `tianma-if/edgeever` 官方 Release 下载。
 - 不要为 EdgeEver 关闭 SmartScreen、杀毒软件或组织安全控制。
-- 如果组织策略阻止安装，请先使用 Web/PWA 客户端，等待后续
+- 如果组织策略阻止安装，请先使用 Web 客户端，等待后续
   Authenticode 签名版本。
 
 ## 常见启动拦截排查（`spawn EPERM` / `edgeever-sidecar.exe`）

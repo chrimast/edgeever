@@ -2755,7 +2755,7 @@ export const es = {
     "webdavPath": "Carpeta remota de copias de seguridad",
     "webdavUsername": "Nombre de usuario",
     "webdavPassword": "Contraseña",
-    "webdavSecurityNote": "Cuando la copia de seguridad automática está activada, las credenciales de WebDAV se guardan en este navegador; la contraseña nunca se envía al servidor de EdgeEver. Las comprobaciones automáticas se ejecutan mientras la página de EdgeEver o la PWA están abiertas; los navegadores no pueden garantizar la ejecución mientras la aplicación esté completamente cerrada. Tu servicio WebDAV debe permitir CORS desde este dominio.",
+    "webdavSecurityNote": "Cuando la copia de seguridad automática está activada, las credenciales de WebDAV se guardan en este navegador; la contraseña nunca se envía al servidor de EdgeEver. Las comprobaciones automáticas se ejecutan mientras la página de EdgeEver está abierta; los navegadores no pueden garantizar la ejecución mientras la pestaña esté completamente cerrada. Tu servicio WebDAV debe permitir CORS desde este dominio.",
     "webdavManualSecurityNote": "La URL y el nombre de usuario se guardan en este navegador; la contraseña solo se usa para la operación manual actual y nunca se envía al servidor de EdgeEver. Tu servicio WebDAV debe permitir CORS desde este dominio.",
     "webdavEnableAuto": "Activar copia de seguridad automática",
     "webdavInterval": "Frecuencia de la copia de seguridad",
@@ -2980,7 +2980,7 @@ export const es = {
     "reset": "Restablecer",
     "fetchingLatest": "Obteniendo las últimas notas",
     "fetchEmptyTitle": "Aún no se han obtenido notas",
-    "fetchEmptyDescription": "Es posible que la red o la recuperación en segundo plano de la PWA hayan interrumpido brevemente la sincronización. Esto no se considera un cuaderno vacío.",
+    "fetchEmptyDescription": "Un problema de red o la reanudación desde segundo plano puede haber interrumpido brevemente la sincronización. Esto no se considera un cuaderno vacío.",
     "retry": "Reintentar",
     "trashEmptyTitle": "La papelera está vacía",
     "emptyTitle": "Aún no hay notas",
@@ -3064,6 +3064,7 @@ export const es = {
     "emptyDescription": "Las imágenes y archivos adjuntos añadidos a las notas aparecerán aquí",
     "previewImage": "Vista previa de la imagen",
     "previewPdf": "Vista previa del PDF {{filename}}",
+    "editText": "Editar archivo de texto {{filename}}",
     "pdfThumbnail": "Miniatura de la primera página del PDF: {{filename}}",
     "downloadOpen": "Descargar/abrir",
     "deletedMemo": "Nota eliminada",
@@ -3083,7 +3084,25 @@ export const es = {
     "batchDeleteTitle": "Eliminar {{count}} archivos adjuntos",
     "batchDeleteDescription": "Los {{count}} archivos adjuntos seleccionados se eliminarán permanentemente del almacenamiento. Los enlaces relacionados en las notas ya no se abrirán. Esta acción no se puede deshacer.",
     "batchDeletePartial": "Se eliminaron {{deleted}} archivos adjuntos, pero fallaron {{failed}}. Los elementos con error siguen seleccionados para reintentar.",
-    "batchDeleteFailed": "No se pudieron eliminar {{failed}} archivos adjuntos seleccionados. Inténtalo de nuevo."
+    "batchDeleteFailed": "No se pudieron eliminar {{failed}} archivos adjuntos seleccionados. Inténtalo de nuevo.",
+    "editor": {
+      "loading": "Cargando texto...",
+      "loadFailed": "No se pudo cargar este archivo de texto.",
+      "saveFailed": "No se pudo guardar este archivo de texto.",
+      "tooLarge": "Los archivos de texto de más de 20 MiB no se pueden editar.",
+      "binary": "Este archivo es binario o no es texto UTF-8 válido.",
+      "invalidValue": "El texto no se puede guardar como UTF-8.",
+      "encoding": "UTF-8",
+      "saved": "Guardado",
+      "unsaved": "Cambios sin guardar",
+      "limit": "Límite de edición de texto: {{size}}",
+      "languageUnknown": "Texto",
+      "textareaLabel": "Contenido de texto de {{filename}}",
+      "closeTitle": "¿Descartar los cambios sin guardar?",
+      "closeDescription": "Los cambios se perderán.",
+      "discardAndClose": "Descartar y cerrar",
+      "retry": "Reintentar"
+    }
   },
   "tagsDialog": {
     "title": "Etiquetas",
@@ -4482,14 +4501,7 @@ export const es = {
     "sidebarWebStoreBadge": "Chrome Web Store",
     "sidebarAddonsBadge": "Add-ons",
     "sidebarClipper": "Web Clipper",
-    "sidebarClipperTitle": "Instalar el Web Clipper de EdgeEver",
-    "iosPrompt": {
-      "title": "Añadir EdgeEver a la pantalla de inicio",
-      "subtitle": "Disfruta de una ventana a pantalla completa sin distracciones con la fluidez de una app nativa.",
-      "step1": "Toca el botón Compartir en la parte inferior del navegador Safari",
-      "step2": "Busca y selecciona 'Añadir a la pantalla de inicio' en el menú",
-      "dismiss": "Entendido"
-    }
+    "sidebarClipperTitle": "Instalar el Web Clipper de EdgeEver"
   },
   "demo": {
     "resetTitle": "Restablecer entorno de demostración",

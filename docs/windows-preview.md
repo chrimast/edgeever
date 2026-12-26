@@ -12,7 +12,7 @@ but it is not proof that an arbitrary copy is safe.
 - Download only from the official `tianma-if/edgeever` Release.
 - Do not disable SmartScreen, antivirus software, or organization security
   controls for EdgeEver.
-- If policy blocks the installer, use the Web/PWA client until an
+- If policy blocks the installer, use the Web client until an
   Authenticode-signed build is available.
 
 ## Troubleshooting startup blocks (`spawn EPERM` / `edgeever-sidecar.exe`)
