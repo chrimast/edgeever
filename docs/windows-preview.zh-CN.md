@@ -18,7 +18,7 @@ Authenticode 签名，因此 Windows SmartScreen、杀毒软件或组织策略�
 
 1. **检查安全软件隔离记录**：核对确认安装包来自 `tianma-if/edgeever` 官方 Release 后，可在安全软件的隔离/拦截记录中查看是否命中 `resources\sidecar\edgeever-sidecar.exe` 并按内部流程申请加白恢复（不建议直接关闭防病毒软件）。
 2. **自定义本地编译 sidecar**：若从源码自行构建 `crates/desktop-sidecar`，可通过环境变量 `EDGE_EVER_SIDECAR_PATH` 指向自定义可执行文件路径。
-3. **受限环境兜底**：若企业终端策略禁止未签名二进制运行，请先改用 Web/PWA 客户端。
+3. **受限环境兜底**：若企业终端策略禁止未签名二进制运行，请先改用 Web 客户端。
 
 ## 自动更新
 
