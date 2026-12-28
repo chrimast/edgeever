@@ -532,6 +532,7 @@ struct NotesListView: View {
             MemoCardContent(
                 memo: memo,
                 density: density,
+                selectedTag: store.selectedTag,
                 locale: env.preferences.resolvedLocale,
                 isEnglish: env.preferences.isEnglish,
                 language: env.preferences.uiLanguage,
@@ -556,6 +557,7 @@ struct NotesListView: View {
 struct MemoCardContent: View {
     let memo: MemoSummary
     var density: ListDensity = .preview
+    var selectedTag: String? = nil
     var locale: Locale = .current
     var isEnglish: Bool = false
     var language: AppUILanguage = .chinese
@@ -591,14 +593,25 @@ struct MemoCardContent: View {
                 Text("\(timestampLabel) \(MemoPreviewDate.format(timestampField.value(from: memo), locale: locale, isEnglish: isEnglish, language: language))")
                     .font(AppTheme.memoDateFont)
                     .foregroundStyle(AppTheme.meta)
-                ForEach(Array(memo.tags.prefix(3)), id: \.self) { tag in
-                    Text("#\(tag)")
-                        .font(AppTheme.tagFont)
-                        .foregroundStyle(AppTheme.title)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(AppTheme.tagBackground)
-                        .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                if !listTags.visible.isEmpty {
+                    HStack(alignment: .center, spacing: 6) {
+                        ForEach(listTags.visible, id: \.self) { tag in
+                            Text("#\(tag)")
+                                .font(AppTheme.tagFont)
+                                .foregroundStyle(AppTheme.muted)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                        }
+                        if listTags.overflowCount > 0 {
+                            Text("+\(listTags.overflowCount)")
+                                .font(AppTheme.tagFont)
+                                .foregroundStyle(AppTheme.muted)
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
+                    }
                 }
             }
             .padding(.top, density.metaTop)
