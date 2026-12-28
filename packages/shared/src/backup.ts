@@ -251,7 +251,6 @@ export type DesktopBackupError = { code: string; message?: string; status?: numb
 // Optional WebDAV copy of each completed local backup. The password stays in the main process.
 export type DesktopOffsiteConfig = { enabled: boolean; url: string; username: string; folder: string };
 export type DesktopOffsiteStatus = {
-  archiveStates?: Record<string, "uploading" | "uploaded" | "failed" | "pending" | "unrecorded">;
   config: DesktopOffsiteConfig;
   passwordSet: boolean;
   secureStorageAvailable: boolean;

@@ -748,26 +748,15 @@ export const createWebRepository = (scope: string): EdgeEverRepository => {
   },
 
   async updateMemo(memo, input, options) {
+    const payload: MemoUpdateSyncPayload = { ...input, memoId: memo.id };
     const updated = await runLocalDatabaseOperationWithRecovery(() =>
-      localDb.transaction("rw", [localDb.memos, localDb.idMappings, localDb.syncQueue], async () => {
-        const mapping = memo.id.startsWith("local_") ? await localDb.idMappings.get([scope, memo.id]) : undefined;
-        const memoId = mapping?.remoteId ?? memo.id;
-        const current = await getLocalMemo(scope, memoId);
-        const payload: MemoUpdateSyncPayload = { ...input, memoId };
-        if (mapping && current?.revision === 0 && input.expectedRevision === 0) {
-          payload.expectedRevision = current.revision;
-          payload.expectedContentHash = current.contentHash;
-        }
+      localDb.transaction("rw", [localDb.memos, localDb.syncQueue], async () => {
         if (options?.guardLocalSnapshot) {
-          const queued = await localDb.syncQueue.get(getMemoUpdateQueueId(memoId));
-          const expected = mapping && input.expectedRevision === 0
-            ? { ...memo, revision: payload.expectedRevision, contentHash: payload.expectedContentHash }
-            : memo;
-          assertLocalMemoSnapshot(current, expected, queued?.status === "conflict");
+          const current = await getLocalMemo(scope, memo.id);
+          const queued = await localDb.syncQueue.get(`memo.update:${memo.id}`);
+          assertLocalMemoSnapshot(current, memo, queued?.status === "conflict");
         }
-        const nextMemo = mapping && !current
-          ? { ...memo, id: memoId, isDeleted: true }
-          : await putLocalMemoUpdate(scope, current?.isDeleted || mapping ? current ?? memo : memo, payload);
+        const nextMemo = await putLocalMemoUpdate(scope, memo, payload);
         await putMemoUpdateQueueItem(payload, scope);
         return nextMemo;
       })
@@ -783,23 +772,17 @@ export const createWebRepository = (scope: string): EdgeEverRepository => {
 
   async deleteMemo(memoId, permanent = false) {
     const { deleteLocalMemo } = await import("@/lib/local-mirror");
-    await localDb.transaction("rw", [localDb.memos, localDb.idMappings, localDb.syncQueue], async () => {
-      const mapping = memoId.startsWith("local_") ? await localDb.idMappings.get([scope, memoId]) : undefined;
-      const id = mapping?.remoteId ?? memoId;
-      await deleteLocalMemo(scope, id, permanent);
-      await queueMemoDelete(scope, { memoId: id, permanent });
-    });
+    await deleteLocalMemo(scope, memoId, permanent);
+    await queueMemoDelete(scope, { memoId, permanent });
     window.dispatchEvent(new CustomEvent("edgeever:sync-queue-changed"));
     return { ok: true as const };
   },
 
   async restoreMemo(memoId) {
-    const memo = await localDb.transaction("rw", [localDb.memos, localDb.notebooks, localDb.idMappings, localDb.syncQueue], async () => {
-      const mapping = memoId.startsWith("local_") ? await localDb.idMappings.get([scope, memoId]) : undefined;
-      const id = mapping?.remoteId ?? memoId;
-      await restoreLocalMemo(scope, id);
-      await queueMemoRestore(scope, { memoId: id });
-      return getLocalMemo(scope, id);
+    const memo = await localDb.transaction("rw", [localDb.memos, localDb.notebooks, localDb.syncQueue], async () => {
+      await restoreLocalMemo(scope, memoId);
+      await queueMemoRestore(scope, { memoId });
+      return getLocalMemo(scope, memoId);
     });
     if (!memo) throw new Error("Memo is not available in the local mirror");
     window.dispatchEvent(new CustomEvent("edgeever:sync-queue-changed"));

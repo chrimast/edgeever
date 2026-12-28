@@ -915,10 +915,7 @@ var PLUGIN_WINDOW_MATERIALS = [
 var PLUGIN_AGENT_SESSION_SOURCES = [
   "claude-code",
   "codex",
-  "antigravity",
-  "hermes-agent",
-  "workbuddy",
-  "deepseek-harness"
+  "antigravity"
 ];
 var PLUGIN_API_ERROR_CODES = [
   "NOTE_CONFLICT",
