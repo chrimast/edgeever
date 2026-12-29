@@ -117,7 +117,6 @@ export function useEditorTiptapInstance({
           codeBlock: false,
           link: false,
           dropcursor: { color: "#16A06E", width: 2 },
-          trailingNode: false,
         },
         image: false,
         gallery: EditableImageGallery,

@@ -228,17 +228,17 @@ struct TotpPasswordField: View {
     @Binding var text: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 7) {
             TotpFieldLabel(text: label)
-            SecureField("••••••••", text: $text)
+            SecureField("", text: $text)
                 .textContentType(.password)
                 .font(.system(size: 15))
-                .padding(.horizontal, 14)
-                .frame(minHeight: 46)
+                .padding(.horizontal, 13)
+                .frame(minHeight: 48)
                 .background(AppTheme.inputFill)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .stroke(AppTheme.inputBorder, lineWidth: 1)
                 )
         }
@@ -287,15 +287,15 @@ struct TotpActionButton: View {
                     ProgressView().tint(role == .secondary ? AppTheme.title : .white)
                 }
                 Text(title)
-                    .font(.system(size: loginStyle ? 16 : 15, weight: .semibold))
+                    .font(.system(size: loginStyle ? 16 : 14, weight: loginStyle ? .bold : .heavy))
             }
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 48)
             .background(background)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .stroke(role == .secondary ? AppTheme.border : .clear, lineWidth: 1)
             )
             // The login button only switches to disabledFill when it can't be used.

@@ -21,7 +21,6 @@ struct SettingsView: View {
     @State private var edgeSwipeOffset: CGFloat = 0
     @State private var isEdgeSwiping = false
     @State private var showLocalePicker = false
-    @State private var cloudAccountEmail: String?
     @State var copiedSystemInfo = false
     @State var instanceHealth: InstanceHealth?
     @State var instanceVersion: String?
@@ -81,9 +80,6 @@ struct SettingsView: View {
         .task(id: tab) {
             guard tab == .system else { return }
             await loadInstanceDiagnostics()
-        }
-        .onChange(of: env.session.session?.token) { _, _ in
-            cloudAccountEmail = nil
         }
     }
 
@@ -145,7 +141,7 @@ struct SettingsView: View {
             HStack(spacing: 8) {
                 Image(systemName: headerIcon)
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(AppTheme.meta)
+                    .foregroundStyle(AppTheme.accentStrong)
                 Text(title)
                     .font(.system(size: 16, weight: .heavy))
                     .foregroundStyle(AppTheme.title)
@@ -200,8 +196,8 @@ struct SettingsView: View {
             settingsMenuCard {
                 menuRow(
                     icon: "slider.horizontal.3",
-                    iconTint: AppTheme.meta,
-                    iconBg: AppTheme.searchFill,
+                    iconTint: AppTheme.accent,
+                    iconBg: AppTheme.accentSoft,
                     title: env.preferences.t("常规设置", en: "General", pl: "Ogólne"),
                     showBorder: false
                 ) {
@@ -209,8 +205,8 @@ struct SettingsView: View {
                 }
                 menuRow(
                     icon: "shield.checkered",
-                    iconTint: AppTheme.meta,
-                    iconBg: AppTheme.searchFill,
+                    iconTint: AppTheme.accent,
+                    iconBg: AppTheme.accentSoft,
                     title: env.preferences.t("登录设置", en: "Account", pl: "Konto"),
                     showBorder: true
                 ) {
@@ -222,8 +218,8 @@ struct SettingsView: View {
             settingsMenuCard {
                 menuRow(
                     icon: "info.circle",
-                    iconTint: AppTheme.meta,
-                    iconBg: AppTheme.searchFill,
+                    iconTint: AppTheme.accent,
+                    iconBg: AppTheme.accentSoft,
                     title: env.preferences.t("系统信息", en: "System info", pl: "Informacje o systemie"),
                     subtitle: env.preferences.t(
                         "查看版本与运行环境信息。",
@@ -260,7 +256,6 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(AppTheme.border, lineWidth: 1)
         )
-        .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 1)
     }
 
     private func menuRow(
@@ -276,16 +271,16 @@ struct SettingsView: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(iconBg)
                         .frame(width: 32, height: 32)
                     Image(systemName: icon)
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(iconTint)
                 }
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 1) {
                     Text(title)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(AppTheme.title)
                     if let subtitle {
                         Text(subtitle)
@@ -300,14 +295,14 @@ struct SettingsView: View {
                     .foregroundStyle(AppTheme.muted)
             }
             .padding(.horizontal, 16)
-            .frame(minHeight: 58)
+            .frame(minHeight: 64)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .overlay(alignment: .top) {
             if showBorder {
                 Rectangle().fill(AppTheme.cardBorder).frame(height: 1)
-                    .padding(.leading, 60)
+                    .padding(.leading, 16)
             }
         }
     }
@@ -436,169 +431,99 @@ struct SettingsView: View {
         }
     }
 
-    private var isCloudSession: Bool {
-        env.session.session?.isCloudSession == true
-    }
-
-    private var cloudEmailDisplay: String? {
-        if let email = cloudAccountEmail?.trimmingCharacters(in: .whitespacesAndNewlines), !email.isEmpty {
-            return email
-        }
-        if let username = env.session.session?.user?.username.trimmingCharacters(in: .whitespacesAndNewlines),
-           username.contains("@") {
-            return username
-        }
-        return nil
-    }
-
-    private var accountTitleName: String {
-        if let displayName = env.session.session?.user?.displayName?.trimmingCharacters(in: .whitespacesAndNewlines),
-           !displayName.isEmpty {
-            return displayName
-        }
-        if isCloudSession, let email = cloudEmailDisplay {
-            return email
-        }
-        return env.session.session?.user?.username ?? "—"
-    }
-
-    private var accountSubtitle: String? {
-        if isCloudSession {
-            let value = cloudEmailDisplay ?? env.session.session?.user?.username.trimmingCharacters(in: .whitespacesAndNewlines)
-            return (value?.isEmpty == false) ? value : nil
-        }
-        let role = env.session.session?.user?.role == "owner"
-            ? env.preferences.t("实例管理员", en: "Owner", pl: "Właściciel")
-            : env.preferences.t("成员", en: "Member", pl: "Członek")
-        return "@\(env.session.session?.user?.username ?? "—") · \(role)"
-    }
-
-    private var accountInitials: String? {
-        let raw = (env.session.session?.user?.displayName?.trimmingCharacters(in: .whitespacesAndNewlines))
-            .flatMap { $0.isEmpty ? nil : $0 }
-            ?? (isCloudSession ? cloudEmailDisplay : nil)
-            ?? env.session.session?.user?.username.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let raw, !raw.isEmpty else { return nil }
-        let parts = raw.split(whereSeparator: { $0.isWhitespace })
-        if parts.count >= 2, let first = parts.first?.first, let last = parts.last?.first {
-            return String([first, last]).uppercased()
-        }
-        return String(raw.prefix(2)).uppercased()
-    }
-
     private var accountContent: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 16) {
             // Account summary card
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
                 ZStack {
-                    Circle()
-                        .fill(AppTheme.searchFill)
-                        .frame(width: 48, height: 48)
-                        .overlay(
-                            Circle()
-                                .stroke(AppTheme.border, lineWidth: 0.5)
-                        )
-                    if let initials = accountInitials {
-                        Text(initials)
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(AppTheme.meta)
-                    } else {
-                        Image(systemName: "person")
-                            .font(.system(size: 19, weight: .semibold))
-                            .foregroundStyle(AppTheme.meta)
-                    }
+                    Circle().fill(AppTheme.accentSoft).frame(width: 40, height: 40)
+                    Image(systemName: "person")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(AppTheme.accentStrong)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(accountTitleName)
-                        .font(.system(size: 16, weight: .bold))
+                    Text(env.preferences.t("当前账户", en: "Current account", pl: "Bieżące konto"))
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(AppTheme.secondary)
+                    Text(env.session.session?.user?.displayName ?? env.session.session?.user?.username ?? "—")
+                        .font(.system(size: 15, weight: .heavy))
                         .foregroundStyle(AppTheme.title)
-                        .lineLimit(1)
-                    if let subtitle = accountSubtitle {
-                        Text(subtitle)
-                            .font(.system(size: 13))
-                            .foregroundStyle(AppTheme.secondary)
-                            .lineLimit(1)
-                    }
+                    let role = env.session.session?.user?.role == "owner"
+                        ? env.preferences.t("实例管理员", en: "Owner", pl: "Właściciel")
+                        : env.preferences.t("成员", en: "Member", pl: "Członek")
+                    Text("@\(env.session.session?.user?.username ?? "—") · \(role)")
+                        .font(.system(size: 12))
+                        .foregroundStyle(AppTheme.secondary)
+                        .padding(.top, 1)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(16)
             .background(AppTheme.card)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .stroke(AppTheme.border, lineWidth: 1)
             )
-            .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 1)
 
-            // Cloud account settings vs self-hosted password + TOTP
-            if isCloudSession {
-                CloudAccountSettingsPanel(onAccountEmailResolved: { cloudAccountEmail = $0 }) {
-                    Task {
-                        await env.session.signOut()
-                        onClose()
-                    }
+            // Change password panel (Android AccountSecurityPanel)
+            AccountPasswordPanel()
+
+            // Two-factor authentication (TOTP) — issue #671
+            TotpSettingsPanel()
+
+            // Extended links (tokens/devices/users/tags) — compact rows, not on Android root Me
+            settingsMenuCard {
+                menuRow(icon: "iphone", iconTint: AppTheme.accent, iconBg: AppTheme.accentSoft,
+                        title: env.preferences.t("登录设备", en: "Devices", pl: "Urządzenia"), showBorder: false) {
+                    withAnimation(Motion.chip) { tab = .devices }
                 }
-            } else {
-                // Sign-in security (Change password row -> sheet)
-                AccountPasswordPanel()
-
-                // Two-factor authentication (TOTP) — issue #671
-                TotpSettingsPanel()
-            }
-
-            // Extended links (tokens/devices/users/tags)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(env.preferences.t("更多管理", en: "Management", ja: "その他の管理", pl: "Zarządzanie"))
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(AppTheme.secondary)
-                    .padding(.horizontal, 6)
-                    .padding(.bottom, 8)
-                settingsMenuCard {
-                    menuRow(icon: "iphone", iconTint: AppTheme.meta, iconBg: AppTheme.searchFill,
-                            title: env.preferences.t("登录设备", en: "Devices", pl: "Urządzenia"), showBorder: false) {
-                        withAnimation(Motion.chip) { tab = .devices }
-                    }
-                    menuRow(icon: "key", iconTint: AppTheme.meta, iconBg: AppTheme.searchFill,
-                            title: "API Token", showBorder: true) {
-                        withAnimation(Motion.chip) { tab = .tokens }
-                    }
-                    menuRow(icon: "tag", iconTint: AppTheme.meta, iconBg: AppTheme.searchFill,
-                            title: env.preferences.t("标签管理", en: "Tags", pl: "Tagi"), showBorder: true) {
-                        withAnimation(Motion.chip) { tab = .tags }
-                    }
-                    if env.session.session?.user?.role == "owner" && env.session.session?.isCloudSession != true {
-                        menuRow(icon: "person.2", iconTint: AppTheme.meta, iconBg: AppTheme.searchFill,
-                                title: env.preferences.t("用户管理", en: "Users", pl: "Użytkownicy"), showBorder: true) {
-                            withAnimation(Motion.chip) { tab = .users }
-                        }
+                menuRow(icon: "key", iconTint: AppTheme.accent, iconBg: AppTheme.accentSoft,
+                        title: "API Token", showBorder: true) {
+                    withAnimation(Motion.chip) { tab = .tokens }
+                }
+                menuRow(icon: "tag", iconTint: AppTheme.accent, iconBg: AppTheme.accentSoft,
+                        title: env.preferences.t("标签管理", en: "Tags", pl: "Tagi"), showBorder: true) {
+                    withAnimation(Motion.chip) { tab = .tags }
+                }
+                if env.session.session?.user?.role == "owner" {
+                    menuRow(icon: "person.2", iconTint: AppTheme.accent, iconBg: AppTheme.accentSoft,
+                            title: env.preferences.t("用户管理", en: "Users", pl: "Użytkownicy"), showBorder: true) {
+                        withAnimation(Motion.chip) { tab = .users }
                     }
                 }
             }
 
             // Logout card
-            Button {
-                Task {
-                    await env.session.signOut()
-                    onClose()
+            VStack(alignment: .leading, spacing: 0) {
+                Button {
+                    Task {
+                        await env.session.signOut()
+                        onClose()
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                            .font(.system(size: 15, weight: .bold))
+                        Text(env.preferences.t("退出登录", en: "Sign out", pl: "Wyloguj się"))
+                            .font(.system(size: 14, weight: .heavy))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 40)
+                    .background(AppTheme.dangerAction)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
-            } label: {
-                Text(env.preferences.t("退出登录", en: "Sign out", pl: "Wyloguj się"))
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(AppTheme.danger)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 50)
-                    .background(AppTheme.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(AppTheme.border, lineWidth: 1)
-                    )
-                    .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 1)
-                    .contentShape(Rectangle())
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(AppTheme.dangerSurface)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .stroke(AppTheme.dangerBorder, lineWidth: 1)
+            )
         }
     }
 

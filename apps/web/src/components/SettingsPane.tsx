@@ -20,7 +20,6 @@ import {
   Wrench,
 } from "lucide-react";
 import { lazy, Suspense, useState, useSyncExternalStore, type ReactNode } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { isDesktopViewport } from "@/lib/workspace-shell";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -39,15 +38,13 @@ import type { StartupNotebookSettingsProps } from "./settings/StartupNotebookSet
 import { PreferenceCard } from "./settings/PreferenceCard";
 import { SponsorSettingsLink } from "./settings/SponsorSettingsLink";
 import { ThemeToggle } from "./ThemeToggle";
-import type { AuthSession, AuthUser, CloudInstanceInfo } from "@edgeever/shared";
+import type { AuthUser, CloudInstanceInfo } from "@edgeever/shared";
 import { contentEnterMotion } from "@/lib/motion";
 import { useDeployedUpdateNotice } from "@/hooks/useDeployedUpdateNotice";
 import { ExecutionCenterButton } from "@/components/execution/ExecutionCenterButton";
 
 // Keep optional settings dependencies off the personal-center entry path.
 const AccountInfoCard = lazy(() => import("./settings/AccountInfoCard").then((module) => ({ default: module.AccountInfoCard })));
-const CloudAccountSettingsCard = lazy(() => import("./settings/CloudAccountSettingsCard").then((module) => ({ default: module.CloudAccountSettingsCard })));
-const CloudShareDomainCard = lazy(() => import("./settings/CloudShareDomainCard").then((module) => ({ default: module.CloudShareDomainCard })));
 const DesktopScheduledBackupCard = lazy(() => import("./settings/DesktopScheduledBackupCard").then((module) => ({ default: module.DesktopScheduledBackupCard })));
 const DataExportCard = lazy(() => import("./settings/DataExportCard").then((module) => ({ default: module.DataExportCard })));
 const DesktopLocalDataCard = lazy(() => import("./settings/DesktopLocalDataCard").then((module) => ({ default: module.DesktopLocalDataCard })));
@@ -150,8 +147,6 @@ export const SettingsPane = ({
   onOpenNotebook,
 }: SettingsPaneProps) => {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const authSession = queryClient.getQueryData<AuthSession>(["auth", "session"]);
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
   const selectTab = (tab: TabKey | null) => setSearchParams(tab ? { tab } : {}, { replace: true });
@@ -342,12 +337,7 @@ export const SettingsPane = ({
           </SettingsGroup>
         );
       case "sharing":
-        return (
-          <div className="grid gap-4">
-            {cloud && !demoMode ? <CloudShareDomainCard cloud={cloud} /> : null}
-            <ShareManagementCard userId={user?.id ?? null} onOpenMemo={onOpenMemo} />
-          </div>
-        );
+        return <ShareManagementCard userId={user?.id ?? null} onOpenMemo={onOpenMemo} />;
       case "ai":
         return (
           <SettingsGroup>
@@ -395,16 +385,7 @@ export const SettingsPane = ({
       case "account":
         return (
           <div className="grid gap-4">
-            <AccountInfoCard
-              user={user}
-              cloud={cloud}
-              storageQuotaBytes={authSession?.storageQuotaBytes ?? null}
-              storageUsedBytes={authSession?.storageUsedBytes ?? null}
-              readOnly={authSession?.readOnly === true}
-              isLoggingOut={isLoggingOut}
-              onLogout={onLogout}
-            />
-            {cloud && !demoMode ? <CloudAccountSettingsCard cloud={cloud} onLogout={onLogout} /> : null}
+            <AccountInfoCard user={user} cloud={cloud} isLoggingOut={isLoggingOut} onLogout={onLogout} />
             {authRequired ? (
               <SettingsGroup>
                 <PasswordCard authRequired={authRequired} demoMode={demoMode} />

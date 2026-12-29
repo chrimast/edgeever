@@ -114,12 +114,6 @@ enum AppDatabase {
                 );
                 """)
         }
-        migrator.registerMigration("v2_outbox_retryable") { db in
-            try db.execute(sql: """
-                ALTER TABLE mobile_sync_outbox
-                ADD COLUMN retryable INTEGER NOT NULL DEFAULT 1;
-                """)
-        }
         return migrator
     }
 }

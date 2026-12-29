@@ -6,7 +6,6 @@ import { Activity, CircleCheck, CircleX, Cloud, Copy, ExternalLink, Info, Loader
 import { useTranslation } from "react-i18next";
 import { ClipboardCopyNotice } from "@/components/ClipboardCopyNotice";
 import { Button } from "@/components/ui/button";
-import { guardedPollInterval } from "@/lib/poll-guard";
 import { useDeployedUpdateNotice } from "@/hooks/useDeployedUpdateNotice";
 import { detectWebClientKind } from "@/lib/client-environment";
 import { api, getConfiguredDesktopApiBaseUrl, type InstanceHealth } from "@/lib/api";
@@ -332,7 +331,7 @@ export const SystemInfoPanel = ({ active = true }: { active?: boolean }) => {
     queryKey: ["system-info-sync-diagnostics", instanceUrl],
     queryFn: getClientSyncDiagnostics,
     enabled: active && Boolean(instanceUrl),
-    refetchInterval: (query) => (active ? guardedPollInterval(10_000, query.state.error) : false),
+    refetchInterval: active ? 10_000 : false,
     retry: 1,
   });
   const desktopUpdateStatusQuery = useQuery({

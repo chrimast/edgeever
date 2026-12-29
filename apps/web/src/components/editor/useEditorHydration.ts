@@ -1,6 +1,5 @@
 import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import type { Editor } from "@tiptap/react";
-import type { Transaction } from "@tiptap/pm/state";
 import {
   docToMarkdown,
   getFrontMatterSource,
@@ -378,7 +377,7 @@ export function useEditorHydration({
     // Hydration leaves the editor non-editable until a later effect calls
     // setEditable. That later effect does not re-render, so waiting on
     // editor.isEditable here would drop the screenshot forever.
-    if (!editor.isEditable) editor.setEditable(true, false);
+    if (!editor.isEditable) editor.setEditable(true);
     if (!insertResourceFiles(files)) return;
     onPendingInsertFilesConsumed?.();
   }, [
@@ -767,7 +766,7 @@ export function useEditorHydration({
 
   useEffect(() => {
     if (isEditorReady(editor)) {
-      const nextEditable = Boolean(
+      editor.setEditable(Boolean(
         memo
         && !effectiveReadOnly
         && isEditorInstanceHydratedForMemo(
@@ -775,13 +774,7 @@ export function useEditorHydration({
           hydratedEditorMemoId,
           memo.id,
         ),
-      );
-      if (Boolean(editor.options.editable) !== nextEditable) {
-        editor.setEditable(nextEditable, false);
-        editor.view.dispatch(
-          editor.state.tr.setMeta("addToHistory", false).setMeta("preventUpdate", true),
-        );
-      }
+      ));
     }
   }, [editor, editorInstanceMemoIdentityRef, effectiveReadOnly, hydratedEditorMemoId, memo]);
 
@@ -791,20 +784,11 @@ export function useEditorHydration({
     }
 
     let previousProperties = getFrontMatterSource(editor.getJSON() as TiptapDoc);
-    const persistDraft = ({
-      transaction,
-      appendedTransactions,
-    }: {
-      transaction?: Transaction;
-      appendedTransactions?: readonly Transaction[];
-    } = {}) => {
+    const persistDraft = () => {
       const source = getFrontMatterSource(editor.getJSON() as TiptapDoc);
       if (source !== previousProperties) applyPropertyFields(source);
       previousProperties = source;
-      const docChanged = !transaction
-        || transaction.docChanged
-        || Boolean(appendedTransactions?.some((item) => item.docChanged));
-      if (hydratingRef.current || memoRef.current?.isDeleted || !docChanged) {
+      if (hydratingRef.current || memoRef.current?.isDeleted) {
         return;
       }
       void persistCurrentDraft();

@@ -1,13 +1,11 @@
 import { createMobileEdgeEverClient, type MobileEdgeEverClient } from "@edgeever/client/mobile";
 import { clearMobileAttachmentCache } from "./mobile-attachments";
-import { resolveInstanceUrlInput, type AuthSession, type AuthUser, type CloudInstanceInfo } from "@edgeever/shared/mobile-native";
+import { resolveInstanceUrlInput, type AuthSession, type AuthUser } from "@edgeever/shared/mobile-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetch as expoFetch } from "expo/fetch";
 import * as SecureStore from "expo-secure-store";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { formatMobileLoginError, MISSING_MOBILE_SESSION_MESSAGE } from "./login-error";
-import { runMobileCloudOAuth, type MobileCloudOAuthProvider } from "./mobile-cloud-oauth";
-import type { MobileLocale } from "./mobile-locale";
+import { MISSING_MOBILE_SESSION_MESSAGE } from "./login-error";
 import { writeMobileLastInstanceUrl } from "./preferences";
 import { reportMobileTelemetry } from "./telemetry";
 
@@ -30,12 +28,6 @@ export type MobileSession = {
   user: AuthUser | null;
   /** Signed in with a recovery code: only the forced TOTP rebind screen may show. */
   mfaRebindRequired?: boolean;
-  /** Present when connected to a managed EdgeEver Cloud instance; absent on self-hosted instances. */
-  cloud?: CloudInstanceInfo | null;
-  readOnly?: boolean;
-  publicSharingEnabled?: boolean;
-  storageQuotaBytes?: number | null;
-  storageUsedBytes?: number | null;
 };
 
 export type MfaSignInInput = {
@@ -46,29 +38,12 @@ export type MfaSignInInput = {
   locale?: string;
 };
 
-export type MobileCloudOAuthProgress = {
-  provider: MobileCloudOAuthProvider;
-  stage: "authorizing" | "completing";
-};
-
 type SessionContextValue = {
   isLoading: boolean;
   session: MobileSession | null;
   client: MobileEdgeEverClient | null;
-  cloudOAuthProgress: MobileCloudOAuthProgress | null;
-  cloudOAuthError: string | null;
-  clearCloudOAuthError: () => void;
   /** Throws the login error; `getMfaChallenge(error)` tells when a second step is needed. */
   signIn: (input: { baseUrl: string; username: string; password: string; locale?: string }) => Promise<void>;
-  /** Completes sign-in using a PKCE-exchanged bearer token. */
-  signInWithCloudToken: (input: { baseUrl: string; sessionToken: string }) => Promise<void>;
-  /** Runs the full browser PKCE OAuth flow and persists progress across route transitions. */
-  signInWithCloudOAuth: (input: {
-    provider: MobileCloudOAuthProvider;
-    locale: MobileLocale;
-    openAuthSessionAsync: (url: string, redirectUrl: string) => Promise<{ type: string; url?: string }>;
-    onCompleting?: () => void;
-  }) => Promise<void>;
   /** Second login step. Uses a client without `onUnauthorized`, so a 401 never drops a session. */
   completeMfaSignIn: (input: MfaSignInInput) => Promise<void>;
   /** Replaces the restricted session with the rotated token returned by `confirmTotpSetup`. */
@@ -97,9 +72,6 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(true);
   const [session, setSession] = useState<MobileSession | null>(null);
-  const [cloudOAuthProgress, setCloudOAuthProgress] = useState<MobileCloudOAuthProgress | null>(null);
-  const [cloudOAuthError, setCloudOAuthError] = useState<string | null>(null);
-  const cloudOAuthInFlightRef = useRef(false);
 
   useEffect(() => {
     let mounted = true;
@@ -171,11 +143,6 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
       token: authSession.sessionToken,
       user: authSession.user,
       ...(authSession.mfaRebindRequired ? { mfaRebindRequired: true } : {}),
-      ...(authSession.cloud ? { cloud: authSession.cloud } : {}),
-      ...(authSession.readOnly !== undefined ? { readOnly: authSession.readOnly } : {}),
-      ...(authSession.publicSharingEnabled !== undefined ? { publicSharingEnabled: authSession.publicSharingEnabled } : {}),
-      ...(authSession.storageQuotaBytes !== undefined ? { storageQuotaBytes: authSession.storageQuotaBytes } : {}),
-      ...(authSession.storageUsedBytes !== undefined ? { storageUsedBytes: authSession.storageUsedBytes } : {}),
     });
     void writeMobileLastInstanceUrl(baseUrl);
     void reportMobileTelemetry({ baseUrl, authToken: authSession.sessionToken });
@@ -194,60 +161,6 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
 
     await acceptAuthSession(baseUrl, authSession);
   }, [acceptAuthSession]);
-
-  const signInWithCloudToken = useCallback(async (input: { baseUrl: string; sessionToken: string }) => {
-    const baseUrl = normalizeInstanceUrl(input.baseUrl);
-    const token = input.sessionToken.trim();
-    if (!token) {
-      throw new Error(MISSING_MOBILE_SESSION_MESSAGE);
-    }
-    const verifyClient = createMobileEdgeEverClient({ baseUrl, token, fetch: expoFetch as typeof fetch });
-    const authSession = await verifyClient.getSession();
-    await acceptAuthSession(baseUrl, { ...authSession, sessionToken: token });
-  }, [acceptAuthSession]);
-
-  const clearCloudOAuthError = useCallback(() => {
-    setCloudOAuthError(null);
-  }, []);
-
-  const signInWithCloudOAuth = useCallback(async (input: {
-    provider: MobileCloudOAuthProvider;
-    locale: MobileLocale;
-    openAuthSessionAsync: (url: string, redirectUrl: string) => Promise<{ type: string; url?: string }>;
-    onCompleting?: () => void;
-  }) => {
-    if (cloudOAuthInFlightRef.current) return;
-    cloudOAuthInFlightRef.current = true;
-    setCloudOAuthError(null);
-    setCloudOAuthProgress({ provider: input.provider, stage: "authorizing" });
-    try {
-      const result = await runMobileCloudOAuth({
-        provider: input.provider,
-        locale: input.locale,
-        openAuthSessionAsync: input.openAuthSessionAsync,
-        onCallbackReceived: () => {
-          setCloudOAuthProgress({ provider: input.provider, stage: "completing" });
-          input.onCompleting?.();
-        },
-        fetchImpl: expoFetch as typeof fetch,
-      });
-      if (!result.ok) {
-        if (result.code !== "oauth_cancelled") {
-          setCloudOAuthError("登录未完成，请稍后重试。");
-        }
-        return;
-      }
-      await signInWithCloudToken({
-        baseUrl: result.instanceUrl,
-        sessionToken: result.sessionToken,
-      });
-    } catch (oauthError) {
-      setCloudOAuthError(formatMobileLoginError(oauthError, input.locale));
-    } finally {
-      cloudOAuthInFlightRef.current = false;
-      setCloudOAuthProgress(null);
-    }
-  }, [signInWithCloudToken]);
 
   const completeMfaSignIn = useCallback(async (input: MfaSignInInput) => {
     const baseUrl = normalizeInstanceUrl(resolveInstanceUrlInput(input.baseUrl));
@@ -275,11 +188,6 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
       token,
       user: authSession?.user ?? current.user,
       ...(authSession?.mfaRebindRequired ? { mfaRebindRequired: true } : {}),
-      ...(authSession?.cloud ?? current.cloud ? { cloud: authSession?.cloud ?? current.cloud } : {}),
-      ...(authSession?.readOnly !== undefined ? { readOnly: authSession.readOnly } : current.readOnly !== undefined ? { readOnly: current.readOnly } : {}),
-      ...(authSession?.publicSharingEnabled !== undefined ? { publicSharingEnabled: authSession.publicSharingEnabled } : current.publicSharingEnabled !== undefined ? { publicSharingEnabled: current.publicSharingEnabled } : {}),
-      ...(authSession?.storageQuotaBytes !== undefined ? { storageQuotaBytes: authSession.storageQuotaBytes } : current.storageQuotaBytes !== undefined ? { storageQuotaBytes: current.storageQuotaBytes } : {}),
-      ...(authSession?.storageUsedBytes !== undefined ? { storageUsedBytes: authSession.storageUsedBytes } : current.storageUsedBytes !== undefined ? { storageUsedBytes: current.storageUsedBytes } : {}),
     });
   }, [persistSession, queryClient]);
 
@@ -299,17 +207,12 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
       isLoading,
       session,
       client,
-      cloudOAuthProgress,
-      cloudOAuthError,
-      clearCloudOAuthError,
       signIn,
-      signInWithCloudToken,
-      signInWithCloudOAuth,
       completeMfaSignIn,
       finishMfaRebind,
       signOut,
     }),
-    [clearCloudOAuthError, client, cloudOAuthError, cloudOAuthProgress, completeMfaSignIn, finishMfaRebind, isLoading, session, signIn, signInWithCloudOAuth, signInWithCloudToken, signOut]
+    [client, completeMfaSignIn, finishMfaRebind, isLoading, session, signIn, signOut]
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

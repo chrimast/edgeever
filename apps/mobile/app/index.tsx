@@ -9,13 +9,10 @@ import { MfaRebindScreen } from "../src/screens/MfaRebindScreen";
 import { clearAndRefreshIncomingShare } from "../src/lib/incoming-share-lifecycle";
 import { useSession } from "../src/lib/session";
 import { markStartup } from "../src/lib/startup-performance";
-import { useMobileTheme } from "../src/lib/mobile-theme";
-
-export const preloadWorkspaceScreen = () =>
-  import("../src/screens/WorkspaceScreen");
+import { resolveMobileThemeStyles, useMobileTheme } from "../src/lib/mobile-theme";
 
 const WorkspaceScreen = lazy(() =>
-  preloadWorkspaceScreen().then((module) => ({ default: module.WorkspaceScreen }))
+  import("../src/screens/WorkspaceScreen").then((module) => ({ default: module.WorkspaceScreen }))
 );
 
 export default function IndexScreen() {
@@ -72,11 +69,11 @@ export default function IndexScreen() {
 
 const StartupPlaceholder = ({ showBrand = false }: { showBrand?: boolean }) => {
   const { resolvedTheme } = useMobileTheme();
-  const isDark = resolvedTheme === "dark";
+  const themedStyles = resolveMobileThemeStyles(styles, resolvedTheme);
   return (
-    <View style={[styles.loading, isDark ? styles.loadingDark : null]}>
-      {showBrand ? <Text style={[styles.brand, isDark ? styles.brandDark : null]}>EdgeEver</Text> : null}
-      <ActivityIndicator color={isDark ? "#eceff3" : "#2a3037"} />
+    <View style={themedStyles.loading}>
+      {showBrand ? <Text style={themedStyles.brand}>EdgeEver</Text> : null}
+      <ActivityIndicator color="#15803d" />
     </View>
   );
 };
@@ -84,21 +81,15 @@ const StartupPlaceholder = ({ showBrand = false }: { showBrand?: boolean }) => {
 const styles = StyleSheet.create({
   loading: {
     alignItems: "center",
-    backgroundColor: "#f7f8fa",
+    backgroundColor: "#f7faf7",
     flex: 1,
     gap: 16,
     justifyContent: "center",
   },
-  loadingDark: {
-    backgroundColor: "#0f172a",
-  },
   brand: {
-    color: "#2a3037",
+    color: "#17211a",
     fontSize: 28,
     fontWeight: "800",
     letterSpacing: -0.8,
-  },
-  brandDark: {
-    color: "#eceff3",
   },
 });
