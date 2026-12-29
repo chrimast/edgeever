@@ -1,8 +1,8 @@
-import { memo, useMemo, useRef, type ReactNode } from "react";
+import { memo, useMemo, useRef, useState, type ReactNode } from "react";
 import type { MemoFilterMode, MemoSortMode } from "@edgeever/client/mobile";
 import { DEFAULT_MEMO_TITLE, getMemoListTimestamp, getNotebookDescendantMemoCount, type MemoSummary, type Notebook } from "@edgeever/shared/mobile-native";
 import { toggleMobileMemoFilterMode } from "@edgeever/shared/mobile-ui";
-import { FlatList, Platform, RefreshControl, useWindowDimensions, View } from "react-native";
+import { FlatList, Keyboard, Platform, RefreshControl, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector, MouseButton, PointerType } from "react-native-gesture-handler";
 import { ActivityIndicator, Check, ChevronDown, ChevronLeft, LayoutTemplate, MoreHorizontal, Plus, RotateCcw, Search, Sparkles, Tag, X } from "../components/icons";
 import { NotebookAppearanceBadge } from "../components/NotebookAppearanceBadge";
@@ -12,7 +12,7 @@ import type { MobileBootstrapProgress } from "../lib/local-mirror";
 import { useMobileLocale, getMobileCatalog } from "../lib/mobile-locale";
 import { useMobileTheme } from "../lib/mobile-theme";
 import type { MobileMemoListDensity } from "../lib/preferences";
-import { formatMemoPreviewDate } from "./workspace-utils";
+import { formatMemoListTimestampText } from "./workspace-utils";
 import { styles } from "./workspace-styles";
 
 type MemoView = "notebook" | "trash";
@@ -104,6 +104,7 @@ export const NotesView = ({
 }) => {
   const { resolvedTheme } = useMobileTheme();
   const { translate } = useMobileLocale();
+  const [searchFocused, setSearchFocused] = useState(false);
   const searchActive = searchText.trim().length > 0;
   const filterActive = memoFilterMode !== "all" || Boolean(selectedTag);
   // With sub-notebooks hidden, an empty parent must not look like its notes are gone.
@@ -207,44 +208,67 @@ export const NotesView = ({
             })()}
             {memoView === "notebook" && !selectedTag ? <ChevronDown color="#64748b" size={16} /> : null}
           </Pressable>
-          <Pressable accessibilityLabel={selectionMode ? "批量操作" : "列表选项"} accessibilityRole="button" onPress={onOpenActions} style={styles.mobileMoreButton}>
-            <MoreHorizontal color="#475569" size={20} />
+          <Pressable accessibilityLabel={selectionMode ? "批量操作" : "列表选项"} accessibilityRole="button" hitSlop={6} onPress={onOpenActions} style={styles.mobileMoreButton}>
+            <MoreHorizontal color="#525b66" size={20} />
           </Pressable>
         </View>
 
         <>
           <View style={styles.mobileSearchRow}>
-              <View style={[styles.mobileSearchButton, searchActive && styles.mobileSearchButtonActive, searchActive && resolvedTheme === "dark" && styles.mobileSearchButtonActiveDark]}>
-                <Search color={searchActive && resolvedTheme === "dark" ? "rgb(5, 150, 105)" : searchActive ? "#059669" : "#64748b"} size={17} />
+              <View style={[styles.mobileSearchButton, (searchActive || searchFocused) && styles.mobileSearchButtonActive]}>
+                <Search color={searchActive || searchFocused ? "#2a3037" : "#525b66"} size={17} />
                 <TextInput
                   accessibilityLabel="搜索笔记"
                   autoCapitalize="none"
                   autoCorrect={false}
+                  onBlur={() => setSearchFocused(false)}
                   onChangeText={onSearchTextChange}
+                  onFocus={() => setSearchFocused(true)}
                   placeholder="搜索笔记"
                   placeholderTextColor="#94a3b8"
                   returnKeyType="search"
-                  style={[styles.mobileSearchInput, searchActive && resolvedTheme === "dark" && styles.mobileSearchInputActiveDark]}
+                  selectionColor={resolvedTheme === "dark" ? "#b6b6b8" : "#2a3037"}
+                  style={styles.mobileSearchInput}
                   value={searchText}
                 />
                 {searchText ? (
-                  <Pressable accessibilityLabel="清空搜索" accessibilityRole="button" onPress={() => onSearchTextChange("")} style={styles.mobileSearchClearButton}>
-                    <X color={resolvedTheme === "dark" ? "rgb(100, 116, 139)" : "#64748b"} size={14} />
+                  <Pressable accessibilityLabel="清空搜索" accessibilityRole="button" hitSlop={6} onPress={() => onSearchTextChange("")} style={styles.mobileSearchClearButton}>
+                    <X color="#525b66" size={14} />
                   </Pressable>
                 ) : null}
               </View>
-              <MobileFilterButton
-                active={memoFilterMode === "pinned"}
-                icon={<Sparkles color={memoFilterMode === "pinned" ? "#ffffff" : "#475569"} size={18} />}
-                label="置顶"
-                onPress={() => onFilterModeChange(toggleMobileMemoFilterMode(memoFilterMode, "pinned"))}
-              />
-              <MobileFilterButton
-                active={Boolean(selectedTag)}
-                icon={<Tag color={selectedTag ? "#ffffff" : "#475569"} size={18} />}
-                label={selectedTag ? `#${selectedTag}` : "按标签筛选"}
-                onPress={onOpenTagFilter}
-              />
+              {searchFocused ? (
+                <Pressable
+                  accessibilityLabel="取消"
+                  accessibilityRole="button"
+                  hitSlop={6}
+                  onPress={() => {
+                    if (searchText) {
+                      onSearchTextChange("");
+                    }
+                    Keyboard.dismiss();
+                    setSearchFocused(false);
+                  }}
+                  style={styles.mobileSearchCancelButton}
+                >
+                  <Text style={styles.mobileSearchCancelText}>取消</Text>
+                </Pressable>
+              ) : (
+                <>
+                  <MobileFilterButton
+                    active={memoFilterMode === "pinned"}
+                    icon={<Star color={memoFilterMode === "pinned" ? "#ffffff" : "#525b66"} size={18} />}
+                    label="置顶"
+                    onPress={() => onFilterModeChange(toggleMobileMemoFilterMode(memoFilterMode, "pinned"))}
+                  />
+                  <MobileFilterButton
+                    active={Boolean(selectedTag)}
+                    icon={<Tag color={selectedTag ? "#ffffff" : "#525b66"} size={18} />}
+                    label={selectedTag ? `#${selectedTag}` : "按标签筛选"}
+                    onPress={onOpenTagFilter}
+                  />
+                </>
+              )}
           </View>
           {searchActive || filterActive ? (
             <View accessibilityLiveRegion="polite" style={[styles.mobileListConstraint, !searchActive && styles.mobileListConstraintFilter]}>
@@ -373,6 +397,7 @@ const MemoList = ({
   selectionMode?: boolean;
   selectedMemoIds?: Set<string>;
 }) => {
+  const { resolvedTheme } = useMobileTheme();
   const { translate } = useMobileLocale();
   const { width } = useWindowDimensions();
   const columnCount = width >= 1000 ? 3 : width >= 600 ? 2 : 1;
@@ -393,7 +418,7 @@ const MemoList = ({
     return (
       <View accessibilityLabel={loadingTitle} accessibilityLiveRegion="polite" style={styles.memoListStateWrap}>
         <View style={styles.memoListLoadingCard}>
-          <ActivityIndicator color="#059669" size="large" />
+          <ActivityIndicator color="#525b66" size="large" />
           <Text style={styles.memoListLoadingTitle}>{loadingTitle}</Text>
           <Text style={styles.memoListLoadingDescription}>{loadingDescription}</Text>
           {totalCount > 0 ? (
@@ -435,7 +460,16 @@ const MemoList = ({
       onEndReached={onLoadMore}
       onEndReachedThreshold={0.35}
       removeClippedSubviews={Platform.OS === "android"}
-      refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={isRefreshing} tintColor="#0f172a" />}
+      refreshControl={(
+        <RefreshControl
+          colors={[resolvedTheme === "dark" ? "#dddddf" : "#2a3037"]}
+          onRefresh={onRefresh}
+          progressBackgroundColor={resolvedTheme === "dark" ? "#27282a" : "#ffffff"}
+          refreshing={isRefreshing}
+          tintColor={resolvedTheme === "dark" ? "#b6b6b8" : "#363c44"}
+        />
+      )}
+      showsVerticalScrollIndicator={false}
       style={styles.memoList}
       renderItem={({ item }) => (
         <View style={columnCount === 1 ? undefined : columnCount === 2 ? styles.memoGridCellHalf : styles.memoGridCellThird}>
@@ -466,7 +500,7 @@ const MemoList = ({
                     style={isSecondary ? styles.emptyActionSecondaryButton : styles.emptyActionButton}
                   >
                     {isSecondary
-                      ? <LayoutTemplate color="#0f172a" size={16} />
+                      ? <LayoutTemplate color="#2a3037" size={16} />
                       : <Plus color="#ffffff" size={18} />}
                     <Text style={isSecondary ? styles.emptyActionSecondaryButtonText : styles.emptyActionButtonText}>
                       {action.label}
@@ -480,7 +514,7 @@ const MemoList = ({
       }
       ListHeaderComponent={hasInitialSyncProgress ? (
           <View accessibilityLiveRegion="polite" style={styles.memoSyncBanner}>
-            <ActivityIndicator color="#059669" size="small" />
+            <ActivityIndicator color="#525b66" size="small" />
             <View style={styles.memoSyncBannerContent}>
               <Text style={styles.memoSyncBannerTitle}>{progressTitle}</Text>
               <Text style={styles.memoSyncBannerDescription}>{progressDescription}</Text>
@@ -505,7 +539,7 @@ const MemoList = ({
             ) : null}
           </View>
         ) : null}
-      ListFooterComponent={isLoadingMore ? <ActivityIndicator color="#0f172a" style={styles.listLoadingFooter} /> : null}
+      ListFooterComponent={isLoadingMore ? <ActivityIndicator color="#525b66" style={styles.listLoadingFooter} /> : null}
       updateCellsBatchingPeriod={32}
       windowSize={7}
     />
@@ -545,10 +579,11 @@ const MemoCard = memo(function MemoCard({
   const { preference: localePreference, resolvedLocale } = useMobileLocale();
   const memoTitle = memo.title?.trim() || DEFAULT_MEMO_TITLE;
   const listTimestamp = getMemoListTimestamp(memo, sortMode);
-  const listTimestampLabel = formatMemoPreviewDate(listTimestamp.value, localePreference);
-  const listTimestampKind = listTimestamp.field === "createdAt"
-    ? getMobileCatalog(resolvedLocale).mobile.notes.created
-    : getMobileCatalog(resolvedLocale).mobile.notes.updated;
+  const listTimestampText = formatMemoListTimestampText(
+    listTimestamp,
+    localePreference,
+    getMobileCatalog(resolvedLocale).mobile.notes.created,
+  );
   const handledLongPressRef = useRef(false);
   const rightClickGesture = Gesture.Tap()
     .mouseButton(MouseButton.RIGHT)

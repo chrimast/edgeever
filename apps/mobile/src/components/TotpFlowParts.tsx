@@ -15,7 +15,7 @@ import {
 import { ActivityIndicator, AlertTriangle, Check, CheckSquare, Copy, ExternalLink, Share2, Square } from "./icons";
 import { Pressable, Text, TextInput } from "./LocalizedText";
 
-export const TOTP_PRIMARY_COLOR = "#334155";
+export const TOTP_PRIMARY_COLOR = "#2a3037";
 
 /**
  * Primary buttons follow the surrounding flow: the sign-in flow (including the
@@ -85,32 +85,37 @@ export const TotpCodeInput = ({
   onChangeText: (value: string) => void;
   onSubmit?: () => void;
   value: string;
-}) => (
-  <View style={totpStyles.field}>
-    <Text style={totpStyles.label}>{label}</Text>
-    <TextInput
-      accessibilityLabel={label}
-      autoComplete="one-time-code"
-      autoFocus={autoFocus}
-      importantForAutofill="yes"
-      keyboardType="number-pad"
-      maxLength={TOTP_CODE_LENGTH}
-      onChangeText={(next) => {
-        const normalized = normalizeTotpCodeInput(next);
-        onChangeText(normalized);
-        // The number pad can cover the button below; put it away once the code is complete.
-        if (normalized.length === TOTP_CODE_LENGTH) Keyboard.dismiss();
-      }}
-      onSubmitEditing={onSubmit}
-      placeholder="000000"
-      placeholderTextColor="#94a3b8"
-      returnKeyType="done"
-      style={[totpStyles.input, totpStyles.codeInput, inputStyle]}
-      textContentType="oneTimeCode"
-      value={value}
-    />
-  </View>
-);
+}) => {
+  const { resolvedTheme } = useMobileTheme();
+  const selectionColor = resolvedTheme === "dark" ? "#f2f2f2" : "#2a3037";
+  return (
+    <View style={totpStyles.field}>
+      <Text style={totpStyles.label}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        autoComplete="one-time-code"
+        autoFocus={autoFocus}
+        importantForAutofill="yes"
+        keyboardType="number-pad"
+        maxLength={TOTP_CODE_LENGTH}
+        onChangeText={(next) => {
+          const normalized = normalizeTotpCodeInput(next);
+          onChangeText(normalized);
+          // The number pad can cover the button below; put it away once the code is complete.
+          if (normalized.length === TOTP_CODE_LENGTH) Keyboard.dismiss();
+        }}
+        onSubmitEditing={onSubmit}
+        placeholder="000000"
+        placeholderTextColor="#94a3b8"
+        returnKeyType="done"
+        selectionColor={selectionColor}
+        style={[totpStyles.input, totpStyles.codeInput, inputStyle]}
+        textContentType="oneTimeCode"
+        value={value}
+      />
+    </View>
+  );
+};
 
 export const TotpRecoveryCodeInput = ({
   autoFocus,
@@ -128,26 +133,31 @@ export const TotpRecoveryCodeInput = ({
   onChangeText: (value: string) => void;
   onSubmit?: () => void;
   value: string;
-}) => (
-  <View style={totpStyles.field}>
-    <Text style={totpStyles.label}>{label}</Text>
-    <TextInput
-      accessibilityLabel={label}
-      autoCapitalize="characters"
-      autoComplete="off"
-      autoCorrect={false}
-      autoFocus={autoFocus}
-      onChangeText={(next) => onChangeText(normalizeRecoveryCodeInput(next))}
-      onSubmitEditing={onSubmit}
-      placeholder="XXXX-XXXX-XXXX"
-      placeholderTextColor="#94a3b8"
-      returnKeyType="done"
-      style={[totpStyles.input, totpStyles.monoInput, inputStyle]}
-      value={value}
-    />
-    {hint ? <Text style={totpStyles.help}>{hint}</Text> : null}
-  </View>
-);
+}) => {
+  const { resolvedTheme } = useMobileTheme();
+  const selectionColor = resolvedTheme === "dark" ? "#f2f2f2" : "#2a3037";
+  return (
+    <View style={totpStyles.field}>
+      <Text style={totpStyles.label}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        autoCapitalize="characters"
+        autoComplete="off"
+        autoCorrect={false}
+        autoFocus={autoFocus}
+        onChangeText={(next) => onChangeText(normalizeRecoveryCodeInput(next))}
+        onSubmitEditing={onSubmit}
+        placeholder="XXXX-XXXX-XXXX"
+        placeholderTextColor="#94a3b8"
+        returnKeyType="done"
+        selectionColor={selectionColor}
+        style={[totpStyles.input, totpStyles.monoInput, inputStyle]}
+        value={value}
+      />
+      {hint ? <Text style={totpStyles.help}>{hint}</Text> : null}
+    </View>
+  );
+};
 
 export const TotpPasswordInput = ({ label, onChangeText, value }: { label: string; onChangeText: (value: string) => void; value: string }) => (
   <View style={totpStyles.field}>
@@ -214,8 +224,8 @@ export const TotpBindStep = ({
           <Text style={[totpStyles.help, totpStyles.flex]}>
             {formatMobileCopy(t.accountInfo, { issuer: setup.issuer, account: setup.accountName })}
           </Text>
-          <Pressable accessibilityRole="button" onPress={() => void copy(manualKey)} style={({ pressed }) => [totpStyles.secondaryButtonSmall, pressed && totpStyles.pressed]}>
-            {copied ? <Check color={TOTP_PRIMARY_COLOR} size={14} /> : <Copy color="#334155" size={14} />}
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => void copy(manualKey)} style={({ pressed }) => [totpStyles.secondaryButtonSmall, pressed && totpStyles.pressed]}>
+            {copied ? <Check color={TOTP_PRIMARY_COLOR} size={14} /> : <Copy color="#363c44" size={14} />}
             <Text style={totpStyles.secondaryButtonText}>{copied ? t.copied : t.copy}</Text>
           </Pressable>
         </View>

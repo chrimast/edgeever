@@ -1002,6 +1002,9 @@ export const ru = {
       stagedResumableTitle: "Возобновляемые загрузки вложений",
       stagedResumableProgress: "Загружено {{uploaded}} / {{total}} ({{percent}}%), продолжится при следующей синхронизации",
       stagedPendingUpload: "Ожидает загрузки ({{total}})",
+      cancelStagedUpload: "Отменить загрузку",
+      cancelStagedTitle: "Отменить и удалить эту загрузку?",
+      cancelStagedDescription: "Локальный временный файл вложения будет удалён. Оставшиеся ссылки-заглушки в заметке больше не будут отображаться или загружаться.",
       reportPasteField: "Отчёт слишком длинный для автозаполнения. Скопируйте текст ниже в поле «{{field}}» на GitHub.",
       reportCopyField: "Копировать содержимое поля «{{field}}»",
       operations: {
@@ -2277,6 +2280,16 @@ export const ru = {
     cloudTrial: "Пробный период",
     cloudTrialDaysLeft: "Пробный: {{days}} дн.",
     cloudTrialBuy: "Купить",
+    cloudReadOnly: "Только чтение",
+    cloudPromo: {
+      campaigns: {
+        new_year_early_bird: "Новогодняя акция",
+        early_bird: "Акция Early-Bird",
+        seasonal: "Спецпредложение",
+      },
+      discountBadge: "-{{percent}}%",
+      until: "До {{date}}",
+    },
     cloudTierBadge: {
       trial: "Пробный",
       free: "Free",

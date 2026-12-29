@@ -6,10 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getConfiguredDesktopApiBaseUrl } from "@/lib/api";
 import { resolveAvatarInitials, resolveSafeAvatarUrl } from "@/lib/avatar";
+import { handleCloudBillingLinkClick } from "@/lib/cloud-billing-handoff";
 import {
   computeTrialDaysRemaining,
+  formatCloudPromoEndDate,
   getCloudTierBadgeClassName,
   isMobileAppShell,
+  resolveActiveCloudPromo,
   resolveBillingLink,
   resolveCloudTierKind,
 } from "@/lib/cloud-tier";
@@ -27,7 +30,7 @@ export const AccountInfoCard = ({ user, cloud = null, isLoggingOut, onLogout }: 
   isLoggingOut: boolean;
   onLogout: () => void;
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const avatarUrl = resolveSafeAvatarUrl(user?.avatarUrl);
   const avatarInitials = resolveAvatarInitials(user);
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -57,7 +60,22 @@ export const AccountInfoCard = ({ user, cloud = null, isLoggingOut, onLogout }: 
     : t("accountInfo.cloudBilling");
   const isUpgradeCta = cloudTier === "trial" || cloudTier === "free";
   const trialDaysRemaining = cloudTier === "trial" ? computeTrialDaysRemaining(cloud?.trialEndsAt) : null;
-  const showInstanceUrl = Boolean(instanceUrl && (!cloud || desktopClient));
+  const activeCloudPromo = billingLink ? resolveActiveCloudPromo(cloud?.promo) : null;
+  const promoCampaignLabel = activeCloudPromo
+    ? t(`accountInfo.cloudPromo.campaigns.${activeCloudPromo.campaign}`)
+    : null;
+  const promoDiscountLabel = activeCloudPromo
+    ? t("accountInfo.cloudPromo.discountBadge", { percent: activeCloudPromo.discountPercent })
+    : null;
+  const promoEndDateLabel = activeCloudPromo
+    ? formatCloudPromoEndDate(activeCloudPromo.endsAt, i18n.language)
+    : null;
+  const promoTooltip = activeCloudPromo && promoCampaignLabel && promoDiscountLabel
+    ? promoEndDateLabel
+      ? `${promoCampaignLabel} · ${promoDiscountLabel} · ${t("accountInfo.cloudPromo.until", { date: promoEndDateLabel })}`
+      : `${promoCampaignLabel} · ${promoDiscountLabel}`
+    : undefined;
+  const showInstanceUrl = Boolean(instanceUrl && !cloud);
   const accountHandle = user?.username.includes("@") ? user.username : `@${user?.username ?? ""}`;
 
   if (!user) return null;
@@ -145,12 +163,25 @@ export const AccountInfoCard = ({ user, cloud = null, isLoggingOut, onLogout }: 
                   {t("accountInfo.cloudTrialDaysLeft", { days: trialDaysRemaining })}
                 </span>
               ) : null}
+              {activeCloudPromo && promoCampaignLabel && promoDiscountLabel ? (
+                <span
+                  data-cloud-promo-badge="true"
+                  title={promoTooltip}
+                  className={cn(
+                    SETTINGS_STATUS_BADGE_CLASSNAME,
+                    "border border-[#2a3037] bg-[#2a3037] text-white dark:border-slate-100 dark:bg-slate-100 dark:text-[#181a1d]",
+                  )}
+                >
+                  {promoCampaignLabel} · {promoDiscountLabel}
+                </span>
+              ) : null}
             </div>
             {billingLink ? (
               <a
                 href={billingLink.href}
                 target={billingLink.openInNewTab ? "_blank" : undefined}
                 rel={billingLink.openInNewTab ? "noopener noreferrer" : undefined}
+                onClick={(event) => handleCloudBillingLinkClick(event, billingLink)}
                 className={cn(
                   "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 focus-visible:ring-offset-2",
                   isUpgradeCta

@@ -5,6 +5,11 @@ import { normalizeInstanceUrl } from "@edgeever/shared/public-demo";
 import { Button } from "@/components/ui/button";
 import { AuthorXLink } from "@/components/AuthorXLink";
 import { GitHubRepositoryLink } from "@/components/GitHubRepositoryLink";
+import {
+  AppleProviderIcon,
+  GitHubProviderIcon,
+  GoogleProviderIcon,
+} from "@/components/OAuthProviderIcons";
 import { Input } from "@/components/ui/input";
 
 export type MfaLoginStepProps = {

@@ -991,6 +991,9 @@ export const pl = {
       stagedResumableTitle: "Wznawiane przesyłanie załączników",
       stagedResumableProgress: "Przesłano {{uploaded}} / {{total}} ({{percent}}%), wznowienie przy kolejnej synchronizacji",
       stagedPendingUpload: "Oczekuje na przesłanie ({{total}})",
+      cancelStagedUpload: "Anuluj przesyłanie",
+      cancelStagedTitle: "Anulować i usunąć to oczekujące przesyłanie?",
+      cancelStagedDescription: "Lokalnie zapisany plik tymczasowy zostanie usunięty. Pozostałe odwołania zastępcze w notatce nie będą już działać.",
       reportPasteField: "Raport jest zbyt długi, aby wypełnić pole automatycznie. Skopiuj poniższy tekst do pola „{{field}}” w GitHubie.",
       reportCopyField: "Kopiuj zawartość pola „{{field}}”",
       operations: {
@@ -2266,6 +2269,16 @@ export const pl = {
     cloudTrial: "Okres próbny",
     cloudTrialDaysLeft: "Test: jeszcze {{days}} d.",
     cloudTrialBuy: "Kup",
+    cloudReadOnly: "Tylko do odczytu",
+    cloudPromo: {
+      campaigns: {
+        new_year_early_bird: "Oferta Noworoczna",
+        early_bird: "Oferta Early-Bird",
+        seasonal: "Oferta czasowa",
+      },
+      discountBadge: "-{{percent}}%",
+      until: "Do {{date}}",
+    },
     cloudTierBadge: {
       trial: "Test",
       free: "Free",

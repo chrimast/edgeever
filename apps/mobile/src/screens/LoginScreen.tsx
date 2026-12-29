@@ -223,7 +223,8 @@ export const LoginScreen = () => {
                       setBaseUrl(value);
                     }}
                     placeholder={PUBLIC_DEMO_INSTANCE_URL}
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={placeholderColor}
+                    selectionColor={inputSelectionColor}
                     style={styles.input}
                     value={baseUrl}
                   />
@@ -235,6 +236,7 @@ export const LoginScreen = () => {
                     autoCapitalize="none"
                     autoCorrect={false}
                     onChangeText={setUsername}
+                    selectionColor={inputSelectionColor}
                     style={styles.input}
                     value={username}
                   />
@@ -245,8 +247,9 @@ export const LoginScreen = () => {
                   <TextInput
                     onChangeText={setPassword}
                     placeholder="首次登录密码"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={placeholderColor}
                     secureTextEntry
+                    selectionColor={inputSelectionColor}
                     style={styles.input}
                     value={password}
                   />

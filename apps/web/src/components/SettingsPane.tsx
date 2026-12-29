@@ -395,6 +395,7 @@ export const SettingsPane = ({
             {demoMode ? null : (
               <LoginDevicesCard authRequired={authRequired} />
             )}
+            {cloud && !demoMode ? <CloudAccountDeleteCard cloud={cloud} onLogout={onLogout} /> : null}
           </div>
         );
       case "system":

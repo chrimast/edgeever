@@ -24,6 +24,7 @@ final class SessionStore {
 
     let client: APIClient
     private let keychainSessionKey = KeychainStore.Key.session
+    private var isRefreshingEntitlement = false
 
     init(client: APIClient = APIClient(baseURL: URL(string: "https://localhost")!)) {
         self.client = client
@@ -49,6 +50,10 @@ final class SessionStore {
             let stored = try EdgeEverJSON.decoder.decode(MobileSession.self, from: data)
             let baseURL = try EdgeEverURLNormalizer.normalizeInstanceURL(stored.baseUrl)
             await client.update(baseURL: baseURL, token: stored.token)
+            await client.configureEntitlementTracking(
+                persistedFingerprint: stored.entitlementFingerprint,
+                isCloudSession: stored.isCloudSession
+            )
             await installClientHandlers()
             session = stored
         } catch {
@@ -138,6 +143,7 @@ final class SessionStore {
                 message: "登录成功但服务端没有返回移动端会话。请确认服务端已更新到支持 App 登录的版本。"
             )
         }
+        let latestFingerprint = await client.currentEntitlementFingerprint
         let next = MobileSession(
             baseUrl: url.absoluteString,
             token: token,
@@ -146,8 +152,44 @@ final class SessionStore {
         )
         try persist(next)
         await client.update(baseURL: url, token: token)
+        await client.configureEntitlementTracking(
+            persistedFingerprint: latestFingerprint,
+            isCloudSession: next.isCloudSession
+        )
         await installClientHandlers()
         session = next
+    }
+
+    func refreshSession() async {
+        await refreshSessionForEntitlementChange(observedFingerprint: session?.entitlementFingerprint ?? "")
+    }
+
+    func refreshSessionForEntitlementChange(observedFingerprint: String) async {
+        guard let current = session, !isRefreshingEntitlement else { return }
+        let expectedBaseUrl = current.baseUrl
+        let expectedToken = current.token
+        isRefreshingEntitlement = true
+        defer { isRefreshingEntitlement = false }
+        do {
+            let refreshed = try await client.getSession()
+            guard var latest = session,
+                  latest.baseUrl == expectedBaseUrl,
+                  latest.token == expectedToken,
+                  refreshed.authenticated
+            else { return }
+            latest.user = refreshed.user ?? latest.user
+            latest.mfaRebindRequired = refreshed.mfaRebindRequired == true ? true : nil
+            if let cloud = refreshed.cloud { latest.cloud = cloud }
+            if let readOnly = refreshed.readOnly { latest.readOnly = readOnly }
+            if let publicSharingEnabled = refreshed.publicSharingEnabled { latest.publicSharingEnabled = publicSharingEnabled }
+            if let storageQuotaBytes = refreshed.storageQuotaBytes { latest.storageQuotaBytes = storageQuotaBytes }
+            if let storageUsedBytes = refreshed.storageUsedBytes { latest.storageUsedBytes = storageUsedBytes }
+            latest.entitlementFingerprint = await client.currentEntitlementFingerprint ?? observedFingerprint
+            try persist(latest)
+            session = latest
+        } catch {
+            // Non-fatal: a later sync or foreground check will retry if needed.
+        }
     }
 
     private func installClientHandlers() async {
@@ -156,6 +198,11 @@ final class SessionStore {
         }
         await client.setOnMfaRebindRequired { [weak self] in
             Task { @MainActor in self?.markMfaRebindRequired() }
+        }
+        await client.setOnEntitlementChanged { [weak self] fingerprint in
+            Task { @MainActor in
+                await self?.refreshSessionForEntitlementChange(observedFingerprint: fingerprint)
+            }
         }
     }
 

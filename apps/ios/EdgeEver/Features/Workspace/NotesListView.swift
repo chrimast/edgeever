@@ -395,10 +395,10 @@ struct NotesListView: View {
                 Button(action: onCreateNotebook) {
                     Label(env.preferences.t("新建笔记本", en: "New notebook", ja: "新しいノートブック", pl: "Nowy notatnik"), systemImage: "plus")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.primaryActionText)
                         .padding(.horizontal, 14)
                         .frame(height: 38)
-                        .background(AppTheme.accent)
+                        .background(AppTheme.charcoalAction)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
                 .buttonStyle(.plain)
@@ -414,10 +414,10 @@ struct NotesListView: View {
                                 Text(env.preferences.t("新建笔记", en: "New note", pl: "Nowa notatka"))
                                     .font(.system(size: 13, weight: .heavy))
                             }
-                            .foregroundStyle(AppTheme.primaryActionText)
+                            .foregroundStyle(.white)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 38)
-                            .background(AppTheme.title)
+                            .background(AppTheme.newNoteGradient)
                             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                         }
                         .buttonStyle(.plain)
@@ -521,7 +521,7 @@ struct NotesListView: View {
                     if selected {
                         Image(systemName: "checkmark")
                             .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.primaryActionText)
                     }
                 }
                 .frame(width: 44)
@@ -537,7 +537,8 @@ struct NotesListView: View {
                 language: env.preferences.uiLanguage,
                 sort: store.sort
             )
-            .padding(density.cardPadding)
+            .padding(.vertical, density.cardPadding)
+            .padding(.trailing, density.cardPadding)
             .padding(.leading, store.selectionMode ? 12 : density.cardPadding)
         }
         .frame(maxWidth: .infinity, minHeight: density.cardMinHeight, alignment: .leading)
@@ -639,11 +640,23 @@ struct MemoCardContent: View {
         }
     }
 
+    func formattedTimestampText() -> String {
+        let formatted = MemoPreviewDate.format(
+            timestampField.value(from: memo),
+            locale: locale,
+            isEnglish: isEnglish,
+            language: language
+        )
+        guard !formatted.isEmpty else { return "" }
+        guard let prefix = timestampPrefix else { return formatted }
+        return "\(prefix) \(formatted)"
+    }
+
     private var timestampField: MemoListTimestampField {
         MemoListTimestampField.resolve(for: sort)
     }
 
-    private var timestampLabel: String {
+    private var timestampPrefix: String? {
         switch timestampField {
         case .createdAt:
             switch language {
@@ -658,17 +671,7 @@ struct MemoCardContent: View {
             case .french: return "Créée"
             }
         case .updatedAt:
-            switch language {
-            case .chinese: return "更新"
-            case .traditionalChinese: return "更新"
-            case .english: return "Updated"
-            case .japanese: return "更新"
-            case .polish: return "Zaktualizowano"
-            case .russian: return "Обновлено"
-            case .spanish: return "Actualizada"
-            case .german: return "Aktualisiert"
-            case .french: return "Modifiée"
-            }
+            return nil
         }
     }
 }

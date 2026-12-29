@@ -48,11 +48,16 @@ type SessionContextValue = {
   completeMfaSignIn: (input: MfaSignInInput) => Promise<void>;
   /** Replaces the restricted session with the rotated token returned by `confirmTotpSetup`. */
   finishMfaRebind: (sessionToken?: string) => Promise<void>;
+  /** Refreshes session metadata (cloud plan, quota, read-only state) from `/api/v1/auth/session`. */
+  refreshSession: () => Promise<void>;
   signOut: () => Promise<void>;
 };
 
-/** Detects a 403 `mfa_rebind_required` without consuming the body the SDK reads. */
-const createRebindAwareFetch = (onRebindRequired: () => void): typeof fetch =>
+/** Detects 403 `mfa_rebind_required` and `X-EdgeEver-Cloud-Entitlement` changes without consuming the SDK body. */
+const createRebindAwareFetch = (
+  onRebindRequired: () => void,
+  onEntitlementHeader?: (pathname: string, headerValue: string | null) => void,
+): typeof fetch =>
   (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
     const response = await expoFetch(input as string, init as Parameters<typeof expoFetch>[1]);
     if (response.status === 403) {
@@ -61,6 +66,12 @@ const createRebindAwareFetch = (onRebindRequired: () => void): typeof fetch =>
         if (body?.error?.code === "mfa_rebind_required") onRebindRequired();
       } catch {
         // Not JSON: an ordinary 403 for the caller to handle.
+      }
+    }
+    if (response.status !== 401 && onEntitlementHeader) {
+      const headerValue = response.headers.get(CLOUD_ENTITLEMENT_HEADER);
+      if (headerValue) {
+        onEntitlementHeader(extractRequestPathname(input), headerValue);
       }
     }
     return response;
@@ -102,6 +113,14 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
 
   const sessionRef = useRef<MobileSession | null>(null);
   sessionRef.current = session;
+  const entitlementTrackerRef = useRef(createMobileCloudEntitlementTracker());
+  const entitlementRefreshInFlightRef = useRef(false);
+
+  const sessionScope = session ? `${session.baseUrl}\0${session.token}` : null;
+  entitlementTrackerRef.current.syncScope({
+    scope: sessionScope,
+    persistedFingerprint: session?.entitlementFingerprint,
+  });
 
   const persistSession = useCallback(async (nextSession: MobileSession) => {
     await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(nextSession));
@@ -114,6 +133,81 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
     void persistSession({ ...current, mfaRebindRequired: true });
   }, [persistSession]);
 
+  const refreshCloudEntitlementSession = useCallback(async (observedFingerprint?: string) => {
+    const current = sessionRef.current;
+    if (!current || entitlementRefreshInFlightRef.current) return;
+    entitlementRefreshInFlightRef.current = true;
+    const expectedBaseUrl = current.baseUrl;
+    const expectedToken = current.token;
+    let latestFingerprint = observedFingerprint ?? current.entitlementFingerprint ?? "";
+    try {
+      const refreshClient = createMobileEdgeEverClient({
+        baseUrl: expectedBaseUrl,
+        token: expectedToken,
+        fetch: (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+          const response = await expoFetch(input as string, init as Parameters<typeof expoFetch>[1]);
+          const header = response.headers.get(CLOUD_ENTITLEMENT_HEADER)?.trim();
+          if (header) latestFingerprint = header;
+          return response;
+        }) as typeof fetch,
+      });
+      const authSession = await refreshClient.getSession();
+      const latest = sessionRef.current;
+      if (!latest || latest.baseUrl !== expectedBaseUrl || latest.token !== expectedToken || !authSession.authenticated) {
+        return;
+      }
+      if (latestFingerprint) {
+        entitlementTrackerRef.current.observe({
+          scope: `${expectedBaseUrl}\0${expectedToken}`,
+          pathname: "/api/v1/auth/session",
+          headerValue: latestFingerprint,
+          isCloudSession: Boolean(authSession.cloud ?? latest.cloud),
+        });
+      }
+      await persistSession({
+        ...latest,
+        user: authSession.user ?? latest.user,
+        ...(authSession.mfaRebindRequired ? { mfaRebindRequired: true } : {}),
+        cloud: authSession.cloud !== undefined ? authSession.cloud : latest.cloud,
+        readOnly: authSession.readOnly !== undefined ? authSession.readOnly : latest.readOnly,
+        publicSharingEnabled: authSession.publicSharingEnabled !== undefined
+          ? authSession.publicSharingEnabled
+          : latest.publicSharingEnabled,
+        storageQuotaBytes: authSession.storageQuotaBytes !== undefined
+          ? authSession.storageQuotaBytes
+          : latest.storageQuotaBytes,
+        storageUsedBytes: authSession.storageUsedBytes !== undefined
+          ? authSession.storageUsedBytes
+          : latest.storageUsedBytes,
+        ...(latestFingerprint ? { entitlementFingerprint: latestFingerprint } : {}),
+      });
+      void queryClient.resetQueries({ queryKey: ["mobile", "cloud-account-status"] });
+    } catch {
+      // Non-fatal: the next sync/foreground check will pick up later changes.
+    } finally {
+      entitlementRefreshInFlightRef.current = false;
+    }
+  }, [persistSession, queryClient]);
+
+  const refreshSession = useCallback(async () => {
+    await refreshCloudEntitlementSession();
+  }, [refreshCloudEntitlementSession]);
+
+  const handleEntitlementHeader = useCallback((pathname: string, headerValue: string | null) => {
+    const current = sessionRef.current;
+    if (!current) return;
+    const scope = `${current.baseUrl}\0${current.token}`;
+    const observation = entitlementTrackerRef.current.observe({
+      scope,
+      pathname,
+      headerValue,
+      isCloudSession: Boolean(current.cloud),
+    });
+    if (observation.shouldRefresh && observation.fingerprint) {
+      void refreshCloudEntitlementSession(observation.fingerprint);
+    }
+  }, [refreshCloudEntitlementSession]);
+
   const client = useMemo(() => {
     if (!session) {
       return null;
@@ -122,21 +216,27 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
     return createMobileEdgeEverClient({
       baseUrl: session.baseUrl,
       token: session.token,
-      fetch: createRebindAwareFetch(markRebindRequired),
+      fetch: createRebindAwareFetch(markRebindRequired, handleEntitlementHeader),
       directAiGeneration: true,
       onUnauthorized: () => {
+        entitlementTrackerRef.current.reset();
         queryClient.clear();
         setSession(null);
         void SecureStore.deleteItemAsync(SESSION_KEY);
       },
     });
-  }, [markRebindRequired, queryClient, session]);
+  }, [handleEntitlementHeader, markRebindRequired, queryClient, session]);
 
-  const acceptAuthSession = useCallback(async (baseUrl: string, authSession: AuthSession) => {
+  const acceptAuthSession = useCallback(async (
+    baseUrl: string,
+    authSession: AuthSession,
+    entitlementFingerprint?: string | null,
+  ) => {
     if (!authSession.authenticated || !authSession.sessionToken) {
       throw new Error(MISSING_MOBILE_SESSION_MESSAGE);
     }
 
+    entitlementTrackerRef.current.reset();
     queryClient.clear();
     await persistSession({
       baseUrl,
@@ -197,6 +297,7 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
     }
 
     await clearMobileAttachmentCache().catch(() => undefined);
+    entitlementTrackerRef.current.reset();
     queryClient.clear();
     await SecureStore.deleteItemAsync(SESSION_KEY);
     setSession(null);
@@ -210,6 +311,7 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
       signIn,
       completeMfaSignIn,
       finishMfaRebind,
+      refreshSession,
       signOut,
     }),
     [client, completeMfaSignIn, finishMfaRebind, isLoading, session, signIn, signOut]

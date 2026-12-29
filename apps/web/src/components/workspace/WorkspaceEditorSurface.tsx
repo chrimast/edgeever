@@ -1,5 +1,6 @@
 import type { Dispatch, ReactNode, SetStateAction } from "react";
-import type { QueryClient } from "@tanstack/react-query";
+import { useQuery, type QueryClient } from "@tanstack/react-query";
+import { getWorkspaceSession } from "@/lib/api";
 import { useTranslation } from "react-i18next";
 import {
   markdownToDoc,

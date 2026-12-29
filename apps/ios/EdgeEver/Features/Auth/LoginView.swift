@@ -51,14 +51,7 @@ struct LoginView: View {
 
                     // Header row: logo + title
                     HStack(spacing: 14) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(AppTheme.searchFill)
-                                .frame(width: 48, height: 48)
-                            Image(systemName: "lock.fill")
-                                .font(.system(size: 20, weight: .semibold))
-                                .foregroundStyle(AppTheme.slate)
-                        }
+                        EdgeEverBrandMark(size: 48)
                         VStack(alignment: .leading, spacing: 4) {
                             Text("EdgeEver")
                                 .font(.system(size: 22, weight: .heavy))
@@ -93,6 +86,11 @@ struct LoginView: View {
                 ja: "HTTP は資格情報を暗号化しません。信頼できる LAN 上の自前インスタンスにだけ使ってください。",
                 pl: "HTTP nie szyfruje danych logowania. Używaj go tylko z instancjami w zaufanej sieci lokalnej."
             ))
+        }
+        .onAppear {
+            if baseUrl.isEmpty, !env.preferences.lastSelfHostedServerUrl.isEmpty {
+                baseUrl = env.preferences.lastSelfHostedServerUrl
+            }
         }
         .preferredColorScheme(env.preferences.colorScheme)
     }
@@ -140,7 +138,7 @@ struct LoginView: View {
                     } label: {
                         HStack(spacing: 8) {
                             if submitting {
-                                ProgressView().tint(.white)
+                                ProgressView().tint(AppTheme.primaryActionText)
                             }
                             Text(submitting
                                 ? env.preferences.t("登录中…", en: "Signing in…", ja: "ログイン中…", pl: "Logowanie…")
@@ -226,7 +224,7 @@ struct LoginView: View {
             } label: {
                 HStack(spacing: 8) {
                     if mfaSubmitting {
-                        ProgressView().tint(.white)
+                        ProgressView().tint(AppTheme.primaryActionText)
                     }
                     Text(mfaUseRecovery
                         ? env.preferences.t("使用恢复码登录", en: "Sign in with recovery code", ja: "リカバリーコードでサインイン", pl: "Zaloguj kodem odzyskiwania")
@@ -235,8 +233,8 @@ struct LoginView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
-                .foregroundStyle(.white)
-                .background(canSubmitMfa ? AppTheme.signInAction : AppTheme.disabledFill)
+                .foregroundStyle(canSubmitMfa ? AppTheme.primaryActionText : AppTheme.disabledText)
+                .background(canSubmitMfa ? AppTheme.charcoalAction : AppTheme.disabledFill)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
             .buttonStyle(.plain)
@@ -371,6 +369,7 @@ struct LoginView: View {
         defer { submitting = false }
         do {
             let outcome = try await env.session.signIn(baseUrl: trimmed, username: username, password: password)
+            env.preferences.lastSelfHostedServerUrl = trimmed
             switch outcome {
             case .signedIn:
                 await env.runSyncCycle()

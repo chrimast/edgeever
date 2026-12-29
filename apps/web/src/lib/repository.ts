@@ -47,13 +47,14 @@ import {
   putLocalMemo,
   putLocalNotebook,
   putLocalMemoUpdate,
+  deleteLocalMemo,
   restoreLocalMemo,
   syncLocalMirror,
   type LocalMemoListParams,
   type LocalMemoListResponse,
   type LocalMemoOrder,
 } from "@/lib/local-mirror";
-import { discardWebMemoConflict, getMemoUpdateQueueId, putMemoUpdateQueueItem, queueLocalAction, queueMemoCreate, queueMemoDelete, queueMemoRestore, queueMemoUpdate } from "@/lib/sync-queue";
+import { discardWebMemoConflict, getMemoDeleteQueueId, getMemoRestoreQueueId, getMemoUpdateQueueId, putMemoUpdateQueueItem, queueLocalAction, queueMemoCreate, queueMemoDelete, queueMemoRestore, queueMemoUpdate } from "@/lib/sync-queue";
 import { localDb, type MemoUpdateSyncPayload } from "@/lib/local-db";
 import { runLocalDatabaseOperationWithRecovery } from "@/lib/local-database-recovery";
 import { createDesktopRepository } from "@/lib/desktop-repository";
@@ -94,6 +95,7 @@ export type EdgeEverRepository = {
   listTags(): Promise<{ tags: TagSummary[] }>;
   renameTag(tag: string, name: string): Promise<{ ok: true; updated: number }>;
   deleteTag(tag: string): Promise<{ ok: true; updated: number }>;
+  moveMemo(memoId: string, input: { expectedRevision: number; notebookId: string }): Promise<{ memo: MemoDetail; queued?: boolean }>;
   moveMemos(input: { memoIds: string[]; notebookId: string }): Promise<{ ok: true; moved: number }>;
   deleteMemos(input: { memoIds: string[]; permanent?: boolean }): Promise<{ ok: true; deleted: number }>;
   emptyTrash(): Promise<{ ok: true; deleted: number }>;
@@ -143,6 +145,37 @@ const cacheMemoWithoutBlocking = (scope: string, memo: MemoDetail) => {
 const hasActiveLocalMemoUpdate = async (memoId: string) => {
   const item = await localDb.syncQueue.get(getMemoUpdateQueueId(memoId));
   return isActiveLocalMemoUpdateStatus(item?.status);
+};
+
+const hasActiveLocalMemoDelete = async (scope: string, memoId: string) => {
+  const check = async () => {
+    const [singleDelete, restoration, activeItems] = await Promise.all([
+      localDb.syncQueue.get(getMemoDeleteQueueId(memoId)),
+      localDb.syncQueue.get(getMemoRestoreQueueId(memoId)),
+      localDb.syncQueue.where("status").anyOf("pending", "syncing", "error").toArray(),
+    ]);
+    const isNewerThanRestore = (createdAt: string) => !restoration || restoration.createdAt < createdAt;
+    if (
+      singleDelete
+      && (!singleDelete.scope || singleDelete.scope === scope)
+      && singleDelete.status !== "conflict"
+      && isNewerThanRestore(singleDelete.createdAt)
+    ) {
+      return true;
+    }
+    return activeItems.some((item) => {
+      if (item.kind !== "memo.deleteBatch" && item.kind !== "memo.emptyTrash") return false;
+      if (item.scope && item.scope !== scope) return false;
+      const ids = (item.payload as { memoIds?: unknown } | undefined)?.memoIds;
+      return Array.isArray(ids) && ids.includes(memoId) && isNewerThanRestore(item.createdAt);
+    });
+  };
+  return Promise.race([
+    check().catch(() => false),
+    new Promise<boolean>((resolve) => {
+      globalThis.setTimeout(() => resolve(false), LOCAL_MEMO_READ_TIMEOUT_MS);
+    }),
+  ]);
 };
 
 const reconcileLocalTemplates = async (
@@ -196,10 +229,14 @@ const acceptRemoteMemoDetail = async (
 ) => {
   // Re-read local + queue at decision time: a save may land during the network RTT.
   // Use the non-blocking local read so a stuck IndexedDB never freezes getMemo.
-  const [latestLocal, pendingLocalUpdate] = await Promise.all([
+  const [latestLocal, pendingLocalUpdate, pendingLocalDelete] = await Promise.all([
     getLocalMemoWithoutBlocking(scope, remote.id),
     hasActiveLocalMemoUpdate(remote.id),
+    hasActiveLocalMemoDelete(scope, remote.id),
   ]);
+  if (pendingLocalDelete && !remote.isDeleted) {
+    return false;
+  }
   const baseline = latestLocal ?? local ?? null;
   if (!shouldAcceptRemoteMemoDetail(baseline, remote, { hasPendingLocalUpdate: pendingLocalUpdate })) {
     return false;
@@ -506,6 +543,7 @@ export const createWebRepository = (scope: string): EdgeEverRepository => {
     window.dispatchEvent(new CustomEvent("edgeever:sync-queue-changed"));
     return { ok: true as const, updated };
   },
+  moveMemo: (memoId, input) => api.updateMemo(memoId, input),
   moveMemos: async (input) => {
     const moved = await applyLocalMemoMove(scope, input.memoIds, input.notebookId);
     await queueLocalAction(scope, "memo.moveBatch", input.memoIds.join(","), input);
@@ -609,8 +647,11 @@ export const createWebRepository = (scope: string): EdgeEverRepository => {
       if (usableLocal) {
         return { memo: usableLocal };
       }
-      // No usable local snapshot — surface remote even if queue checks rejected it.
-      cacheMemoWithoutBlocking(scope, firstResult.remote.memo);
+      // Do not overwrite a pending local deletion in IndexedDB with a stale
+      // non-deleted server copy.
+      if (includeDeleted || !(await hasActiveLocalMemoDelete(scope, firstResult.remote.memo.id))) {
+        cacheMemoWithoutBlocking(scope, firstResult.remote.memo);
+      }
       return firstResult.remote;
     }
 
@@ -635,7 +676,9 @@ export const createWebRepository = (scope: string): EdgeEverRepository => {
     }
 
     const remote = await remotePromise;
-    cacheMemoWithoutBlocking(scope, remote.memo);
+    if (includeDeleted || !(await hasActiveLocalMemoDelete(scope, remote.memo.id))) {
+      cacheMemoWithoutBlocking(scope, remote.memo);
+    }
     return remote;
   },
 
