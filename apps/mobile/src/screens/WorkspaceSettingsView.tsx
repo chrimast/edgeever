@@ -6,9 +6,9 @@ import { fetch as expoFetch } from "expo/fetch";
 import type { InstanceHealth } from "@edgeever/client/mobile";
 import { buildGitHubFeedbackUrl, formatClientDisplaySize, isClientAheadOfInstance, toDevicePixelScreenSize, type AuthUser } from "@edgeever/shared/mobile-native";
 import { useQuery } from "@tanstack/react-query";
-import { BackHandler, Dimensions, KeyboardAvoidingView, Linking, Modal, PixelRatio, Platform, ScrollView, Switch, View } from "react-native";
-import { Activity, ActivityIndicator, Check, ChevronDown, ChevronLeft, ChevronRight, Cloud, Copy, ExternalLink, HardDrive, Image as ImageIcon, Info, LogOut, MessageSquare, MonitorSmartphone, Moon, RefreshCw, ShieldCheck, SlidersHorizontal, Sun, Trash2, UserRound } from "../components/icons";
-import { Alert, Pressable, Text } from "../components/LocalizedText";
+import { AppState, BackHandler, Dimensions, Image, KeyboardAvoidingView, Linking, PixelRatio, Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Activity, ActivityIndicator, Check, ChevronLeft, ChevronRight, Cloud, Copy, ExternalLink, Info, MessageSquare, MonitorSmartphone, Moon, RefreshCw, ShieldCheck, SlidersHorizontal, Sun, UserRound } from "../components/icons";
+import { Pressable, Text } from "../components/LocalizedText";
 import { MobileLegalNoticeCard } from "../components/MobileLegalNoticeCard";
 import { useMobileLocale, getMobileCatalog, type MobileLocale } from "../lib/mobile-locale";
 import { resolveMobileThemeStyles, useMobileTheme, type MobileResolvedTheme } from "../lib/mobile-theme";
@@ -16,7 +16,21 @@ import { useMobileUpdate } from "../lib/mobile-update";
 import type { MobileLocalePreference } from "../lib/preferences";
 import { useSession } from "../lib/session";
 import { loadMobileSyncQueueSummary } from "../lib/sync-queue";
+import {
+  fetchMobileCloudAccountStatus,
+  isCloudMobileSession,
+  resolveMobileAvatarInitials,
+  resolveMobileCloudPlanSummary,
+  resolveSafeMobileAvatarUrl,
+} from "../lib/mobile-cloud-account";
 import { AccountSecurityPanel } from "./AccountSecurityModal";
+import {
+  CloudAccountSettingsPanel,
+  formatMobileCloudPlanDisplay,
+  getMobileCloudAccountTabLabel,
+  mobileCloudAccountStatusQueryKey,
+} from "./CloudAccountSettingsPanel";
+import { GeneralSettingsPanel } from "./GeneralSettingsPanel";
 import { getResolvedMobileLocale, isEnglishMobileLocale } from "./workspace-utils";
 import { styles } from "./workspace-styles";
 
@@ -133,9 +147,83 @@ export const SettingsView = ({
   const onSubpageChangeRef = useRef(onSubpageChange);
   onSubpageChangeRef.current = onSubpageChange;
   const [keyboardOffset, setKeyboardOffset] = useState(0);
-  const [attachmentCacheBytes, setAttachmentCacheBytes] = useState<number>(0);
-  const [clearingAttachmentCache, setClearingAttachmentCache] = useState(false);
+  const [cloudAccountEmail, setCloudAccountEmail] = useState<string | null>(null);
+  const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const appStateRef = useRef(AppState.currentState);
+  const isCloudSession = isCloudMobileSession(session);
+  const cloudStatusQuery = useQuery({
+    queryKey: mobileCloudAccountStatusQueryKey(session?.baseUrl),
+    queryFn: () =>
+      fetchMobileCloudAccountStatus({
+        baseUrl: session!.baseUrl,
+        token: session!.token,
+        fetchImpl: expoFetch as typeof fetch,
+      }),
+    // Never auto-fetch `/_cloud/billing/status` on the root Me screen; rely on
+    // `session.cloud` + `X-EdgeEver-Cloud-Entitlement` sync, and fetch on pull-to-refresh
+    // or reuse cache populated by the Account & plan subpage.
+    enabled: false,
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+  const effectiveCloudEmail = cloudAccountEmail || cloudStatusQuery.data?.account.email || null;
+  const avatarUrl = resolveSafeMobileAvatarUrl(currentUser?.avatarUrl);
+  const avatarInitials = resolveMobileAvatarInitials(currentUser, effectiveCloudEmail);
+  const settingsIconColor = resolvedTheme === "dark" ? "#dddddf" : "#363c44";
   const syncQueueScope = session?.baseUrl ?? "";
+
+  useEffect(() => {
+    onSubpageChange?.(activeTab !== null);
+  }, [activeTab, onSubpageChange]);
+
+  useEffect(() => () => {
+    onSubpageChangeRef.current?.(false);
+  }, []);
+
+  useEffect(() => {
+    setAvatarLoadFailed(false);
+  }, [avatarUrl]);
+
+  useEffect(() => {
+    setCloudAccountEmail(null);
+  }, [session?.baseUrl, session?.token]);
+
+  useEffect(() => {
+    if (!isCloudSession) return;
+    const subscription = AppState.addEventListener("change", (nextState) => {
+      const previousState = appStateRef.current;
+      appStateRef.current = nextState;
+      if (previousState !== "active" && nextState === "active") {
+        void Promise.all([refreshSession(), cloudStatusQuery.refetch()]);
+      }
+    });
+    return () => subscription.remove();
+  }, [cloudStatusQuery.refetch, isCloudSession, refreshSession]);
+
+  const canPullToRefresh =
+    activeTab === "system"
+    || (isCloudSession && (activeTab === null || activeTab === "account"));
+
+  const handleRefresh = async () => {
+    if (!canPullToRefresh || isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      if (activeTab === "system") {
+        await Promise.all([
+          client ? instanceDiagnosticsQuery.refetch() : Promise.resolve(),
+          session ? syncDiagnosticsQuery.refetch() : Promise.resolve(),
+        ]);
+      } else if (isCloudSession) {
+        await Promise.all([
+          refreshSession(),
+          cloudStatusQuery.refetch(),
+        ]);
+      }
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
   const instanceDiagnosticsQuery = useQuery({
     queryKey: ["mobile", "system-info", "instance", session?.baseUrl],
     queryFn: async (): Promise<MobileInstanceDiagnostics> => {
@@ -161,13 +249,17 @@ export const SettingsView = ({
     refetchInterval: activeTab === "system" ? 10_000 : false,
   });
   const tabs: Array<{ key: SettingsTab; label: string; icon: ReactNode }> = [
-    { key: "general", label: "常规设置", icon: <SlidersHorizontal color="#059669" size={17} /> },
-    { key: "account", label: "登录设置", icon: <ShieldCheck color="#059669" size={17} /> },
+    { key: "general", label: "常规设置", icon: <SlidersHorizontal color={settingsIconColor} size={17} /> },
+    {
+      key: "account",
+      label: isCloudSession ? getMobileCloudAccountTabLabel(resolvedLocale) : "登录设置",
+      icon: <ShieldCheck color={settingsIconColor} size={17} />,
+    },
   ];
   const systemInfoCopy = getMobileSystemInfoText(localePreference);
   const systemInfoDescription = hasUpdate ? systemInfoCopy.updateAvailableDescription : systemInfoCopy.description;
   const activeTabItem = activeTab === "system"
-    ? { label: systemInfoCopy.title, icon: <Info color="#059669" size={17} /> }
+    ? { label: systemInfoCopy.title, icon: <Info color={settingsIconColor} size={17} /> }
     : tabs.find((tab) => tab.key === activeTab);
   const title = activeTabItem?.label ?? "我的";
   const openFeedback = async () => {
@@ -245,29 +337,47 @@ export const SettingsView = ({
         />
       );
     }
+
     return (
       <View style={styles.settingsDetailList}>
         <View style={styles.accountSummaryCard}>
-          <View style={styles.accountSummaryIcon}>
-            <UserRound color="#047857" size={19} />
+          <View style={localStyles.accountAvatarCircle}>
+            {avatarUrl && !avatarLoadFailed ? (
+              <Image
+                accessibilityIgnoresInvertColors
+                onError={() => setAvatarLoadFailed(true)}
+                source={{ uri: avatarUrl }}
+                style={styles.accountSummaryAvatar}
+              />
+            ) : avatarInitials ? (
+              <Text style={localStyles.accountAvatarInitials}>{avatarInitials}</Text>
+            ) : (
+              <UserRound color="#ffffff" size={20} />
+            )}
           </View>
-      <View style={styles.accountSummaryContent}>
-            <Text style={styles.accountSummaryTitle}>{translate("当前账户")}</Text>
-            <Text style={styles.accountSummaryName}>{currentUser?.displayName || currentUser?.username || "—"}</Text>
-        <Text style={styles.accountSummaryHelp}>
-              @{currentUser?.username ?? "—"} · {currentUser?.role === "owner" ? translate("实例管理员") : translate("成员")}
-            </Text>
+          <View style={styles.accountSummaryContent}>
+            <Text numberOfLines={1} style={styles.accountSummaryName}>{accountTitleName}</Text>
+            {accountSubtitle ? (
+              <Text numberOfLines={1} style={styles.accountSummaryHelp}>{accountSubtitle}</Text>
+            ) : null}
           </View>
         </View>
-        <View style={styles.settingsGroup}>
+        {isCloudSession ? (
+          <CloudAccountSettingsPanel
+            active
+            onAccountEmailResolved={setCloudAccountEmail}
+            onSignOut={onSignOut}
+          />
+        ) : (
           <AccountSecurityPanel active />
-        </View>
-        <View style={styles.settingsLogoutCard}>
-          <Pressable onPress={onSignOut} style={styles.settingsLogoutButton}>
-            <LogOut color="#ffffff" size={17} />
-            <Text style={styles.settingsLogoutText}>退出登录</Text>
-          </Pressable>
-        </View>
+        )}
+        <Pressable
+          accessibilityRole="button"
+          onPress={onSignOut}
+          style={({ pressed }) => [styles.settingsLogoutCard, pressed && { opacity: 0.72 }]}
+        >
+          <Text style={styles.settingsLogoutText}>退出登录</Text>
+        </Pressable>
       </View>
     );
   };
@@ -280,12 +390,20 @@ export const SettingsView = ({
       style={styles.settingsScreen}
     >
       <View style={styles.settingsHeader}>
-        <Pressable accessibilityLabel="返回" onPress={() => activeTab ? setActiveTab(null) : onClose()} style={styles.settingsBackButton}>
-          <ChevronLeft color="#64748b" size={21} />
-        </Pressable>
-        <View style={styles.settingsHeaderTitle}>
-          {activeTab ? activeTabItem?.icon : <UserRound color="#047857" size={17} />}
-          <Text numberOfLines={1} style={styles.settingsTitle}>{title}</Text>
+        {activeTab !== null ? (
+          <Pressable
+            accessibilityLabel="返回"
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() => setActiveTab(null)}
+            style={({ pressed }) => [localStyles.headerBackButton, pressed && localStyles.pressed]}
+          >
+            <ChevronLeft color="#525b66" size={21} />
+          </Pressable>
+        ) : null}
+        <View style={[styles.settingsHeaderTitle, activeTab === null && localStyles.rootHeaderTitle]}>
+          {activeTab ? activeTabItem?.icon : null}
+          <Text numberOfLines={1} style={[styles.settingsTitle, activeTab === null && localStyles.rootHeaderTitleText]}>{title}</Text>
         </View>
         {activeTab === null ? (
           <Pressable
@@ -421,7 +539,7 @@ export const SettingsView = ({
                 style={({ pressed }) => [localStyles.hubMenuRow, pressed && localStyles.pressed]}
               >
                 <View style={styles.settingsMenuLabel}>
-                  <View style={styles.settingsMenuIcon}><Info color="#059669" size={17} /></View>
+                  <View style={styles.settingsMenuIcon}><Info color={settingsIconColor} size={17} /></View>
                   <View style={styles.settingsFeedbackCopy}>
                     <View style={styles.settingsMenuTitleRow}>
                       <Text style={localStyles.hubMenuText}>{systemInfoCopy.title}</Text>
@@ -451,69 +569,6 @@ export const SettingsView = ({
         ) : renderContent()}
       </ScrollView>
       </KeyboardAvoidingView>
-      {startupPicker === "mode" && startupPreference && (
-        <Modal animationType="fade" onRequestClose={() => setStartupPicker(null)} transparent visible>
-          <Pressable onPress={() => setStartupPicker(null)} style={styles.actionSheetBackdrop}>
-            <Pressable style={styles.actionSheet}>
-              <Text style={styles.actionSheetTitle}>{startupCopy.title}</Text>
-              {STARTUP_NOTEBOOK_MODES.map((mode) => (
-                <Pressable
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: startupPreference.mode === mode }}
-                  key={mode}
-                  onPress={() => {
-                    setStartupPicker(null);
-                    startupNotebook.onChange({ ...startupPreference, mode });
-                  }}
-                  style={[styles.localePickerOption, startupPreference.mode === mode && styles.localePickerOptionActive]}
-                >
-                  <Text style={styles.localePickerOptionText}>{startupCopy[mode]}</Text>
-                </Pressable>
-              ))}
-            </Pressable>
-          </Pressable>
-        </Modal>
-      )}
-      {startupPicker === "notebook" && startupPreference && (
-        <NotebookPickerModal
-          activeNotebookId={fixedNotebook?.id ?? ""}
-          includeAllNotes={false}
-          notebooks={startupNotebookOptions}
-          onClose={() => setStartupPicker(null)}
-          onSelect={(notebookId) => {
-            setStartupPicker(null);
-            startupNotebook.onChange({ ...startupPreference, notebookId });
-          }}
-          title={startupCopy.chooseNotebook}
-          visible
-        />
-      )}
-      <Modal animationType="fade" onRequestClose={() => setLocalePickerOpen(false)} statusBarTranslucent transparent visible={localePickerOpen && Boolean(localePickerAnchor)}>
-        <Pressable onPress={() => setLocalePickerOpen(false)} style={styles.localePickerBackdrop}>
-          {localePickerAnchor ? (
-            <View style={[styles.localePickerMenu, localePickerAnchor]}>
-              {MOBILE_LOCALE_OPTIONS.map((option) => {
-                const active = localePreference === option.value;
-                return (
-                  <Pressable
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: active }}
-                    key={option.value}
-                    onPress={() => {
-                      onLocalePreferenceChange(option.value);
-                      setLocalePickerOpen(false);
-                    }}
-                    style={[styles.localePickerOption, active && styles.localePickerOptionActive]}
-                  >
-                    <Text style={[styles.localePickerOptionText, active && styles.localePickerOptionTextActive]}>{option.label}</Text>
-                    {active ? <Check color="#047857" size={16} /> : null}
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : null}
-        </Pressable>
-      </Modal>
     </View>
   );
 };
@@ -882,7 +937,7 @@ const buildMobileFeedbackUrl = (
       ? "The following information was generated by EdgeEver to help diagnose the issue."
       : "以下信息由 EdgeEver 自动生成，可帮助定位问题。",
     titlePrefix: english ? "[Feedback] " : "[反馈] ",
-    client: "Android",
+    client: Platform.OS === "ios" ? "iOS" : "Android",
   });
 };
 

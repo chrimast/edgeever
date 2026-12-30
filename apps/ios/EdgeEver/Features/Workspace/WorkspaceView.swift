@@ -720,8 +720,8 @@ struct WorkspaceView: View {
         Button(action: action) {
             VStack(spacing: 2) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 20, weight: active ? .semibold : .regular))
-                    .foregroundStyle(active ? AppTheme.accent : AppTheme.secondary)
+                    .font(.system(size: 19, weight: active ? .semibold : .regular))
+                    .foregroundStyle(active ? AppTheme.bottomTabActive : AppTheme.secondary)
                 Text(label)
                     .font(active ? AppTheme.bottomNavActiveFont : AppTheme.bottomNavFont)
                     .foregroundStyle(active ? AppTheme.bottomTabActive : AppTheme.secondary)
@@ -731,8 +731,9 @@ struct WorkspaceView: View {
             .overlay(alignment: .top) {
                 if active {
                     Capsule()
-                        .fill(AppTheme.accent)
-                        .frame(width: 20, height: 3)
+                        .fill(AppTheme.bottomTabActive)
+                        .frame(width: 22, height: 2.5)
+                        .padding(.top, 2)
                 }
             }
         }
