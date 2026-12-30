@@ -3,7 +3,7 @@
     <img src="../../assets/brand/edgeever-icon.svg" alt="Logo de EdgeEver" width="48" align="absmiddle" /> EdgeEver
   </h1>
   <p>
-    <b>Aplicación de notas nativa de IA y alternativa a Notion/Obsidian/Evernote. Sincronización instantánea en todas las plataformas, notas enriquecidas (tablas, pizarras, mapas mentales, diagramas, pósteres), conectores externos, web clipper y MCP. 100% gratis en Cloudflare o con Docker.</b>
+    <b>Aplicación de notas nativa de IA y alternativa a Notion/Obsidian/Evernote. Sincronización instantánea en todas las plataformas, notas enriquecidas (tablas, pizarras, mapas mentales, diagramas, pósteres), conectores externos, web clipper y MCP. Listo para usar en la nube oficial o autoalojado (open source) en Cloudflare o Docker.</b>
   </p>
   <p>
     <a href="https://github.com/tianma-if/edgeever/stargazers"><img src="https://img.shields.io/github/stars/tianma-if/edgeever?style=social" alt="Estrellas en GitHub" /></a>
@@ -21,26 +21,27 @@
     <a href="../../README.zh-CN.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | <a href="../../README.md">English</a> | <b>Español</b> | <a href="README.de.md">Deutsch</a> | <a href="README.fr.md">Français</a> | <a href="README.ja.md">日本語</a> | <a href="README.pl-PL.md">Polski</a> | <a href="README.ru.md">Русский</a> | <a href="README.vi.md">Tiếng Việt</a> | <a href="README.ar.md">العربية</a>
   </p>
   <p>
-    <a href="https://t.me/+GvKYnL37feUwOTNl"><img src="../../assets/readme/community/telegram.svg" alt="Telegram" width="16" height="16" align="absmiddle" /> Grupo de Telegram</a> &nbsp;|&nbsp;
-    <a href="https://demo.edgeever.org">🌐 Demostración en vivo</a> &nbsp;|&nbsp;
-    <a href="https://edgeever.org/en/pricing/">☁️ EdgeEver Cloud (Próximamente)</a> &nbsp;|&nbsp;
-    <a href="#clientes-y-extensiones">📱 Clientes y extensiones</a> &nbsp;|&nbsp;
-    <a href="#features">Matriz de funciones y capacidades</a> &nbsp;|&nbsp;
-    <a href="../note-migration-guide.en-US.md">📥 Migración de notas</a>
+    <strong><a href="https://app.edgeever.app/?ref=gh-readme-nav">☁️ Probar Cloud oficial</a></strong> &nbsp;|&nbsp;
+    <a href="#despliegue">🛠️ Autoalojamiento</a> &nbsp;|&nbsp;
+    <a href="#clientes-y-extensiones">📱 Clientes y extensión</a> &nbsp;|&nbsp;
+    <a href="../note-migration-guide.en-US.md">📥 Migrar notas</a> &nbsp;|&nbsp;
+    <a href="https://t.me/+GvKYnL37feUwOTNl"><img src="../../assets/readme/community/telegram.svg" alt="Telegram" width="16" height="16" align="absmiddle" /> Telegram</a>
   </p>
   <p align="center">
-    <img src="../../assets/readme/edgeever-hero-v8-en.png" alt="Vista previa del espacio de trabajo de EdgeEver" width="800" />
+    <a href="https://app.edgeever.app/?ref=gh-readme-hero">
+      <img src="../../assets/readme/edgeever-hero-v8-en.png" alt="Vista previa del espacio de trabajo de EdgeEver — Probar Cloud oficial" width="800" />
+    </a>
   </p>
 </div>
 
 EdgeEver es un espacio de trabajo moderno y de código abierto para notas y bases de conocimiento. Conserva el flujo de trabajo de productividad clásico y altamente eficiente de tres paneles (Vista de árbol · Lista de notas · Editor), al tiempo que ofrece una arquitectura de datos abierta e integración fluida con agentes de IA para un control total y una productividad inteligente.
 
-> 💡 **Serverless y 100% gratuito para siempre**
-> EdgeEver puede ejecutarse dentro de las cuotas gratuitas de Cloudflare sin necesidad de adquirir servidores ni mantener un VPS. Los usuarios que prefieran un VPS, NAS o servidor doméstico pueden desplegar la misma aplicación con Docker.
+> [!TIP]
+> **¿Quieres usar EdgeEver sin administrar servidores?** Prueba **[EdgeEver Cloud oficial](https://app.edgeever.app/?ref=gh-readme-top)**: inicia sesión y disfruta al instante de sincronización ilimitada en escritorio, móvil y web, actualizaciones automáticas y copias de recuperación en la nube.
+> - Incluye 30 días de prueba gratis · Exporta todo sin pérdidas o pásate al autoalojamiento cuando quieras. **Sin bloqueo de datos y tus notas nunca se usan para entrenar IA.**
+> - 🎉 **Oferta de Año Nuevo -25%** (hasta el 15/01/2027): ~~$48~~ **$36/año** ($3/mes, pase anual único **sin renovación automática** y reembolso íntegro en 14 días) · **[Empezar prueba gratis →](https://app.edgeever.app/?ref=gh-readme-top)** · [Ver precios](https://edgeever.org/en/pricing/?ref=gh-readme-top)
 >
-> ¿Prefieres evitar la configuración y el mantenimiento? **[EdgeEver Cloud](https://edgeever.org/en/pricing/)** llegará pronto, listo para usar al instante.
-
-> ⭐ Si EdgeEver te resulta útil, considera darle una estrella (Star). Tu apoyo ayuda a que más personas descubran el proyecto.
+> **¿Prefieres autoalojarlo?** Despliega exactamente el mismo código AGPL-3.0 gratis en tu cuenta de Cloudflare o en tu VPS / NAS mediante Docker ([Guía de despliegue](#despliegue)). Si EdgeEver te resulta útil, ¡considera darle una ⭐ **Star**!
 
 ## Por qué EdgeEver
 
@@ -55,12 +56,6 @@ Muchos usuarios de **aplicaciones de notas y bases de conocimiento personales** 
 * **AFFiNE**: Al fusionar documentos con pizarras infinitas, AFFiNE es el portaaviones pesado del mundo open source; sin embargo, para las notas diarias la mayoría busca un ágil escúter eléctrico, sin gasto de combustible y siempre listo. Como SiYuan mencionado arriba, añade peso al uso cotidiano y el formato de pizarra dificulta la portabilidad en Markdown puro; en cuanto a sincronización, su nube gratuita limita el almacenamiento, el tamaño por archivo y el historial (exigiendo suscripción para ampliarlos), mientras que el autoalojamiento requiere mantener una pila multiservicio como PostgreSQL y Redis.
 
 **EdgeEver llena este vacío**: Todo el stack es de código abierto, ofreciendo una **sincronización instantánea en la nube multidispositivo, de baja latencia y sin fricciones**, con total libertad para autoalojarlo de forma gratuita. Mantiene el diseño de tres paneles que ya conoces, permanece ágil y ligero incluso con más de 10 000 notas, e integra agentes de IA nativos con despliegue a coste cero.
-
-## Demostración en vivo
-
-- Demo: [https://demo.edgeever.org](https://demo.edgeever.org)
-
-La demostración pública se restablece todos los días a las 3:00 AM (hora estándar de China, UTC+8) y restaura las notas de ejemplo. No almacenes contenido privado en ella.
 
 <a id="all-platform-clients--browser-extension"></a>
 <a id="clientes-y-extensiones"></a>
@@ -117,9 +112,18 @@ Más allá de las notas personales y la base de conocimiento, EdgeEver también 
 - **Base de contenido automatizada con IA**: Combina MCP / ACP nativos, conectores externos, plugins programados y notas multiformato para impulsar un flujo completo desde la recopilación y generación hasta la revisión humana y publicación en un clic.
 - **Entorno de trabajo personalizado**: Usa barras laterales y lienzos de trabajo mediante plugins para mezclar paneles, tablas multidimensionales y documentos nativos en espacios de gestión de proyectos, CRM ligero u operaciones (sin distracciones cuando no hay plugins instalados).
 
-## Despliegue
+<a id="despliegue"></a>
+## Primeros pasos
 
-> ☁️ ¿Solo quieres centrarte en escribir y gestionar tu conocimiento sin preocuparte por el despliegue ni el mantenimiento? Echa un vistazo a la próxima versión gestionada **[EdgeEver Cloud](https://edgeever.org/en/pricing/)**, lista para usar al instante.
+EdgeEver Cloud y la versión autoalojada ejecutan **exactamente las mismas funciones**, con exportación y migración sin pérdidas en ambas direcciones.
+
+- **☁️ EdgeEver Cloud oficial (Ideal para empezar sin configurar nada)**  
+  ¿No quieres configurar Cloudflare, añadir una tarjeta para activar R2, gestionar un dominio propio ni mantener un VPS / NAS? Inicia sesión y empieza a escribir al instante: incluye 10 GB (Pro) / 50 GB (Ultra) de almacenamiento, dominio aislado para enlaces públicos y copias de recuperación en la nube (**los datos de usuarios de pago nunca se eliminan automáticamente al vencer**).  
+  Incluye 30 días de prueba gratis; oferta de Año Nuevo -25% (hasta el 15/01/2027) desde **$36/año** (**pase anual único sin renovación automática** y 14 días de reembolso íntegro), además de ser la forma más directa de sostener el desarrollo open source a largo plazo.  
+  👉 **[Empezar prueba gratis →](https://app.edgeever.app/?ref=gh-readme-deploy)** · [Ver precios](https://edgeever.org/en/pricing/?ref=gh-readme-deploy)
+
+- **🛠️ Autoalojamiento open source (Ideal si ya gestionas tu propia infraestructura)**  
+  Si ya te manejas bien con Cloudflare y un dominio propio, o dispones de un VPS / NAS, sigue la guía de abajo para desplegarlo en unos minutos manteniendo todos tus datos en tu propia infraestructura.
 
 Cloudflare es la opción recomendada para un despliegue sin servidor. Docker está disponible para usuarios que prefieran un VPS, NAS o servidor doméstico.
 
@@ -337,10 +341,13 @@ Te damos la bienvenida a la comunidad de EdgeEver, un punto de encuentro para de
 
 **¿Qué pasa si un proyecto mantenido solo por pasión se agota y deja de recibir mantenimiento?**
 
-El núcleo de EdgeEver y sus capacidades de autoalojamiento **seguirán siendo siempre gratuitos y de código abierto bajo AGPL-3.0**, sin retirar funciones existentes y con exportación nativa de datos sin pérdidas garantizada. Al mismo tiempo, para sostener la I+D continua y la evolución del ecosistema en todas las plataformas (macOS, Windows, Linux, iOS, Android), planeamos ofrecer **alojamiento gestionado oficial opcional** (para quienes prefieren no autoalojar) y **complementos opcionales para creadores** (como publicación multiplataforma y plantillas visuales y de sitios curadas) con el fin de generar ingresos sostenibles a largo plazo.
+El núcleo de EdgeEver y sus capacidades de autoalojamiento **seguirán siendo siempre gratuitos y de código abierto bajo AGPL-3.0**, sin retirar funciones existentes y con exportación nativa de datos sin pérdidas garantizada. Para financiar de forma sostenible el desarrollo a tiempo completo en todas las plataformas (Web, macOS, Windows, Linux, iOS, Android), ofrecemos **[EdgeEver Cloud oficial](https://edgeever.org/en/pricing/?ref=gh-readme-sponsor)** para quienes prefieren no autoalojar (junto con próximos complementos opcionales para creadores como publicación multiplataforma y plantillas visuales y de sitios).
 
-- [Apoyar a EdgeEver](../sponsor.md) — Donación voluntaria mediante WeChat Pay o Alipay
-- [Patrocinadores y colaboradores](../partners.md) — Apoyo en infraestructura, herramientas de desarrollo, servicios o colaboración comunitaria
+**Suscribirse a Cloud oficial es la forma más directa de apoyar el mantenimiento open source a largo plazo:**
+
+- **[EdgeEver Cloud oficial](https://app.edgeever.app/?ref=gh-readme-sponsor)** — sin configuración ni mantenimiento, pase anual único sin renovación automática
+- **[Apoyar a EdgeEver](../sponsor.md)** — Donación única voluntaria mediante WeChat Pay o Alipay
+- **[Patrocinadores y colaboradores](../partners.md)** — Apoyo en infraestructura, herramientas de desarrollo, servicios o colaboración comunitaria
 
 ## Agradecimientos
 

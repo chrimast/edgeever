@@ -3,7 +3,7 @@
     <img src="assets/brand/edgeever-icon.svg" alt="EdgeEver Logo" width="48" align="absmiddle" /> EdgeEver
   </h1>
   <p>
-    <b>AI 原生笔记应用与 Notion / Obsidian / 印象笔记替代方案。支持全平台瞬时同步、多形态富笔记（多维表格、白板、思维导图、图表、海报）、外部连接器、网页剪藏与原生 MCP。Cloudflare 100% 免费托管或 Docker 自托管。</b>
+    <b>AI 原生笔记应用与 Notion / Obsidian / 印象笔记替代方案。支持全平台瞬时同步、多形态富笔记（多维表格、白板、思维导图、图表、海报）、外部连接器、网页剪藏与原生 MCP。支持官方云开箱即用，也可通过 Cloudflare 或 Docker 开源自托管。</b>
   </p>
   <p>
     <a href="https://github.com/tianma-if/edgeever/stargazers"><img src="https://img.shields.io/github/stars/tianma-if/edgeever?style=social" alt="GitHub Stars" /></a>
@@ -21,26 +21,27 @@
     <b>简体中文</b> | <a href="docs/readme/README.zh-TW.md">繁體中文</a> | <a href="README.md">English</a> | <a href="docs/readme/README.es.md">Español</a> | <a href="docs/readme/README.de.md">Deutsch</a> | <a href="docs/readme/README.fr.md">Français</a> | <a href="docs/readme/README.ja.md">日本語</a> | <a href="docs/readme/README.pl-PL.md">Polski</a> | <a href="docs/readme/README.ru.md">Русский</a> | <a href="docs/readme/README.vi.md">Tiếng Việt</a> | <a href="docs/readme/README.ar.md">العربية</a>
   </p>
   <p>
-    <a href="#wechat-group"><img src="assets/readme/community/wechat.svg" alt="WeChat" width="16" height="16" align="absmiddle" /> 微信交流群</a> &nbsp;|&nbsp;
-    <a href="https://demo.edgeever.org">🌐 在线演示</a> &nbsp;|&nbsp;
-    <a href="https://edgeever.org/pricing/">☁️ 官方托管云（即将上线）</a> &nbsp;|&nbsp;
-    <a href="#全平台客户端与浏览器插件">📱 客户端与插件下载</a> &nbsp;|&nbsp;
-    <a href="#features">核心功能与场景矩阵</a> &nbsp;|&nbsp;
-    <a href="docs/note-migration-guide.md">📥 第三方笔记迁入</a>
+    <strong><a href="https://app.edgeever.app/?ref=gh-readme-nav">☁️ 官方托管云</a></strong> &nbsp;|&nbsp;
+    <a href="#部署">🛠️ 开源自托管</a> &nbsp;|&nbsp;
+    <a href="#全平台客户端与浏览器插件">📱 客户端与插件</a> &nbsp;|&nbsp;
+    <a href="docs/note-migration-guide.md">📥 笔记迁入</a> &nbsp;|&nbsp;
+    <a href="#wechat-group"><img src="assets/readme/community/wechat.svg" alt="WeChat" width="16" height="16" align="absmiddle" /> 微信群</a>
   </p>
   <p align="center">
-    <img src="assets/readme/edgeever-hero-v8.png" alt="EdgeEver 产品工作区预览" width="800" />
+    <a href="https://app.edgeever.app/?ref=gh-readme-hero">
+      <img src="assets/readme/edgeever-hero-v8.png" alt="EdgeEver 产品工作区预览 — 点击免费试用官方云" width="800" />
+    </a>
   </p>
 </div>
 
 EdgeEver 是一款现代化的开源笔记与个人知识库工作区。它保留经典高效的三栏工作区体验（目录树 · 笔记列表 · 编辑写作），同时具备完全开放的数据架构与原生 AI Agent 联动能力，让个人知识沉淀更轻量、更自由。
 
-> 💡 **终身免服务器，100% 免费**
-> EdgeEver 可以免费运行在 Cloudflare 配额内，无需购买或维护服务器；希望使用 VPS、NAS 或家庭服务器的用户，也可以通过 Docker 部署同一套应用。
+> [!TIP]
+> **想直接用，不想折腾部署？** 试试 **[EdgeEver 官方托管云](https://app.edgeever.app/?ref=gh-readme-top)** —— 无需服务器与技术配置，登录后即享电脑、手机、网页不限设备实时同步、自动更新与云端防误删备份。
+> - 提供 30 天免费试用 · 随时一键无损导出或迁回自托管，**绝不锁定数据、绝不用你的笔记训练 AI**。
+> - 🎉 **元旦早鸟 75 折**（至 2027-01-15）：~~¥128~~ **¥96/年** 起（约 ¥8/月，单次年付**绝不自动扣费**，支持微信支付与 14 天全额退款）· **[立即免费试用 →](https://app.edgeever.app/?ref=gh-readme-top)** · [查看方案与定价](https://edgeever.org/pricing/?ref=gh-readme-top)
 >
-> 不想折腾部署与运维？官方托管版 **[EdgeEver Cloud](https://edgeever.org/pricing/)** 即将上线，即开即用。
-
-> ⭐ 如果 EdgeEver 对你有帮助，欢迎点个 Star。你的支持会帮助更多人发现这个项目。
+> **偏爱自己掌控基础设施？** 同一套 AGPL-3.0 开源代码支持 **100% 免费自托管**于个人 Cloudflare 账号或私有 VPS / NAS（[查看部署指南](#部署)）。如果 EdgeEver 对你有帮助，欢迎点个 ⭐ **Star**！
 
 ## 为什么做 EdgeEver
 
@@ -55,12 +56,6 @@ EdgeEver 是一款现代化的开源笔记与个人知识库工作区。它保�
 * **AFFiNE**：主打文档与无限白板融合，堪称开源界的“重型航空母舰”；但多数个人用户日常要的其实是一台随叫随到、零油费、极其顺手的“电摩”。它与上面提到的思源笔记存在类似的日常使用负担，且白板形态不利于纯 Markdown 迁移；同步上，官方免费云受容量、单文件大小与版本历史等配额限制，扩容需付费订阅，自建则需运维 PostgreSQL、Redis 等多服务栈。
 
 **EdgeEver 恰好填补了这一空白**：整栈开源，提供真正**零感知、低延迟的多端瞬时云同步**，且全部服务均可免费自托管；同时保留经典三栏布局与流畅排版，万条笔记常驻依然轻盈丝滑，原生支持接入 AI Agent，部署维护零门槛、零费用。
-
-## 在线演示
-
-- Demo 地址：[https://demo.edgeever.org](https://demo.edgeever.org)
-
-公开演示环境会在每天凌晨 3:00（北京时间）自动重置并恢复示例笔记，请不要保存私密内容。
 
 ## 全平台客户端与浏览器插件
 
@@ -115,9 +110,18 @@ EdgeEver 是一款现代化的开源笔记与个人知识库工作区。它保�
 - **AI 自动化内容底座**：结合原生 MCP / ACP、外部连接器、定时插件与多形态富笔记，串联「素材沉淀 → 自动生成 → 人工审校 → 一键发布」的完整工作流。
 - **自定义业务工作台**：通过插件的自定义侧边栏与工作台画布，混排仪表盘、多维表格与原生文档，按需搭建项目管理、轻量 CRM、运营看板等工作台（未安装插件时零干扰）。
 
-## 部署
+<a id="部署"></a>
+## 开始使用
 
-> ☁️ 只想专注写作与知识管理、免去一切部署运维烦恼？可以关注即将上线的官方托管版 **[EdgeEver Cloud](https://edgeever.org/pricing/)**，即开即用。
+EdgeEver 的核心功能在官方云与自托管版本中 **100% 一致**，且数据随时可无损双向迁移。
+
+- **☁️ 直接用官方托管云（适合想零门槛上手的用户）**  
+  不想注册 Cloudflare、绑卡开通 R2、折腾个人域名，也不想维护 VPS / NAS？官方云登录即用，免去一切前期配置与后续杂事，内置 10 GB（Pro）/ 50 GB（Ultra）附件空间、独立公开分享域与云端防误删恢复，付费用户到期**永不自动删数据**。  
+  提供 30 天免费试用；元旦早鸟 75 折（至 2027-01-15）**¥96/年** 起（单次年付**绝不自动续费**，14 天全额退款），同时也是支持开源项目长期维护最直接的方式。  
+  👉 **[立即免费试用 →](https://app.edgeever.app/?ref=gh-readme-deploy)** · [查看方案与定价](https://edgeever.org/pricing/?ref=gh-readme-deploy)
+
+- **🛠️ 自己开源自托管（适合已有云账号或服务器的用户）**  
+  如果你已经熟悉 Cloudflare + 个人域名，或者手头有现成的 VPS / NAS，按下方指南花几分钟完成首次部署即可，数据完全留在你自己的基础设施中。
 
 Cloudflare 是推荐的零服务器部署方式；希望使用 VPS、NAS 或家庭服务器的用户也可以选择 Docker。
 
@@ -343,10 +347,13 @@ content_text      全文搜索、摘要与快速索引使用
 
 **纯靠用爱发电，哪天项目突然停止维护怎么办？**
 
-EdgeEver 的核心产品与自托管能力将**始终保持 AGPL-3.0 开源免费，绝不回收或阉割已有功能，并永久支持原生数据无损迁出**。与此同时，为了支撑全平台客户端（macOS、Windows、Linux、iOS、Android）的研发投入和生态演进，我们计划后续通过**可选的官方托管云服务**（面向不想折腾部署的用户）以及**高阶创作增值套件**（如多平台分发、高定视觉与建站模板）建立健康的可持续收入，让项目能够走得更稳、更远。
+EdgeEver 的核心产品与自托管能力将**始终保持 AGPL-3.0 开源免费，绝不回收或阉割已有功能，并永久支持原生数据无损迁出**。与此同时，为了支撑全平台客户端（Web、macOS、Windows、Linux、iOS、Android）与生态的长期全职投入，我们推出了**可选的 [EdgeEver 官方托管云](https://edgeever.org/pricing/?ref=gh-readme-sponsor)**（未来还将提供多平台分发、高定主题/模板等可选增值套件）。
 
-- [支持 EdgeEver](docs/sponsor.zh-CN.md) —— 通过微信支付或支付宝自愿赞助
-- [赞助商与合作伙伴](docs/partners.zh-CN.md) —— 支持基础设施、开发工具、服务或社区合作
+如果你希望项目走得更稳更远，**选择官方托管云就是对开源主仓最直接、最可持续的支持**：
+
+- **[EdgeEver 官方托管云](https://app.edgeever.app/?ref=gh-readme-sponsor)** —— 开箱即用，省去一切部署与运维（单次年付，不自动续费）
+- **[自愿赞助 EdgeEver](docs/sponsor.zh-CN.md)** —— 通过微信支付或支付宝一次性打赏支持
+- **[赞助商与合作伙伴](docs/partners.zh-CN.md)** —— 基础设施、开发工具、服务或社区合作
 
 ## 致谢
 
