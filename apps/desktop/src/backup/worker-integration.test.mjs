@@ -416,7 +416,10 @@ test("exports and restores structured tables with property history without sendi
 
   const restored = parseTableDocument((await target.client.getMemo(memo.id)).memo.contentMarkdown);
   expect(restored.records).toEqual(table.records);
+  expect(restored.history.events).toHaveLength(51);
   // Storage is ordered by event ID, not by the causal order shown for a field.
   expect(restored.history).toEqual(table.history);
   expect(tableFieldHistory(restored.history, "row-1", "state").map((event) => event.newValue)).toEqual(["new", "done"]);
+  expect(target.db.query("SELECT id FROM memo_revisions WHERE memo_id IN (?, ?)").all(memo.id, plain.id))
+    .toEqual([{ id: "legacy-plain" }]);
 }, 20000);
