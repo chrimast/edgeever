@@ -32,6 +32,9 @@
   "readingAndSaving": {
     "message": "正在读取网页并保存……"
   },
+  "readingAndCopying": {
+    "message": "正在读取并复制 Markdown……"
+  },
   "completePluginConfiguration": {
     "message": "请先完成插件配置"
   },
@@ -836,6 +839,15 @@
   "regionReselect": {
     "message": "重新选择"
   },
+  "regionCopyMarkdown": {
+    "message": "复制 Markdown"
+  },
+  "regionMarkdownCopied": {
+    "message": "已复制 Markdown。"
+  },
+  "regionCopyFailed": {
+    "message": "复制失败，请检查浏览器剪贴板权限。"
+  },
   "regionSave": {
     "message": "保存到 EdgeEver"
   },
@@ -928,14 +940,14 @@
   "preferencesTitle": {
     "message": "剪藏偏好"
   },
-  "continueWithGoogle": {
-    "message": "使用 Google 账号继续"
+  "fillOfficialInstance": {
+    "message": "填入官方托管"
   },
-  "continueWithApple": {
-    "message": "使用 Apple ID 继续"
+  "getApiToken": {
+    "message": "获取 API Token"
   },
-  "continueWithGitHub": {
-    "message": "使用 GitHub 账号继续"
+  "disconnectInstance": {
+    "message": "断开连接"
   },
   "quickSignInFailed": {
     "message": "登录未完成，请稍后重试。"

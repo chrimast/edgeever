@@ -32,6 +32,9 @@
   "readingAndSaving": {
     "message": "Odczytywanie i zapisywanie strony…"
   },
+  "readingAndCopying": {
+    "message": "Odczytywanie i kopiowanie Markdown…"
+  },
   "completePluginConfiguration": {
     "message": "Dokończ konfigurację rozszerzenia"
   },
@@ -836,6 +839,15 @@
   "regionReselect": {
     "message": "Wybierz ponownie"
   },
+  "regionCopyMarkdown": {
+    "message": "Kopiuj Markdown"
+  },
+  "regionMarkdownCopied": {
+    "message": "Skopiowano Markdown."
+  },
+  "regionCopyFailed": {
+    "message": "Nie udało się skopiować. Sprawdź uprawnienie przeglądarki do schowka."
+  },
   "regionSave": {
     "message": "Zapisz w EdgeEver"
   },
@@ -928,14 +940,14 @@
   "preferencesTitle": {
     "message": "Preferencje wycinania"
   },
-  "continueWithGoogle": {
-    "message": "Kontynuuj z Google"
+  "fillOfficialInstance": {
+    "message": "Użyj EdgeEver"
   },
-  "continueWithApple": {
-    "message": "Kontynuuj z Apple"
+  "getApiToken": {
+    "message": "Pobierz token API"
   },
-  "continueWithGitHub": {
-    "message": "Kontynuuj z GitHub"
+  "disconnectInstance": {
+    "message": "Rozłącz"
   },
   "quickSignInFailed": {
     "message": "Logowanie nie zostało ukończone. Spróbuj ponownie."
