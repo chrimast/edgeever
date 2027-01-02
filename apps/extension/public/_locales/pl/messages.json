@@ -907,41 +907,8 @@
   "connectionTitle": {
     "message": "Połączenie"
   },
-  "connectionModeCloud": {
-    "message": "EdgeEver"
-  },
-  "connectionModeSelfHosted": {
+  "useSelfHosted": {
     "message": "Self-hosted"
-  },
-  "connectionModeActive": {
-    "message": "Aktywne"
-  },
-  "quickSignInDescription": {
-    "message": "Zaloguj się kontem EdgeEver, aby połączyć się automatycznie — bez ręcznego kopiowania tokenu API."
-  },
-  "selfHostedDescription": {
-    "message": "Połącz się z własną instancją EdgeEver za pomocą jej adresu URL i tokenu API."
-  },
-  "switchToCloudHint": {
-    "message": "Obecnie połączono z własną instancją. Zalogowanie się do EdgeEver zastąpi to połączenie."
-  },
-  "switchToSelfHostedHint": {
-    "message": "Obecnie połączono z EdgeEver. Zapisanie tych ustawień przełączy na własną instancję."
-  },
-  "switchAndSave": {
-    "message": "Zapisz i przełącz"
-  },
-  "disconnectInstance": {
-    "message": "Rozłącz"
-  },
-  "instanceDisconnected": {
-    "message": "Rozłączono z własną instancją."
-  },
-  "preferencesTitle": {
-    "message": "Preferencje wycinania"
-  },
-  "fillOfficialInstance": {
-    "message": "Użyj EdgeEver"
   },
   "getApiToken": {
     "message": "Pobierz token API"
@@ -949,23 +916,17 @@
   "disconnectInstance": {
     "message": "Rozłącz"
   },
-  "quickSignInFailed": {
-    "message": "Logowanie nie zostało ukończone. Spróbuj ponownie."
+  "instanceDisconnected": {
+    "message": "Rozłączono z instancją."
   },
-  "cloudConnected": {
-    "message": "Połączono z EdgeEver"
+  "preferencesTitle": {
+    "message": "Preferencje wycinania"
   },
-  "disconnectCloud": {
-    "message": "Wyloguj się"
+  "openSettingsToConnect": {
+    "message": "Otwórz ustawienia, aby połączyć"
   },
-  "cloudDisconnected": {
-    "message": "Wylogowano z EdgeEver."
-  },
-  "openSettingsToSignIn": {
-    "message": "Otwórz ustawienia, aby się zalogować"
-  },
-  "sessionExpiredSignInAgain": {
-    "message": "Sesja wygasła. Otwórz ustawienia i zaloguj się ponownie."
+  "authTokenInvalid": {
+    "message": "Uwierzytelnianie nie powiodło się lub token API jest nieprawidłowy. Sprawdź ustawienia."
   },
   "workspaceSuspendedError": {
     "message": "Przestrzeń robocza jest wstrzymana. Sprawdź status konta EdgeEver."
