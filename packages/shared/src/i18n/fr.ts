@@ -1194,7 +1194,7 @@ export const fr = {
     showInAllNotes: "Afficher dans « Toutes les notes »",
     visibilitySaveFailed: "Impossible d’enregistrer la visibilité du carnet.",
     noteSaveFailed: "Impossible d’enregistrer la note ouverte. Enregistrez-la avant de masquer ce carnet.",
-    idCopied: "Identifiant du carnet copié : {{id}}",
+    idCopied: "Identifiant du carnet « {{name}} » copié : {{id}}",
     idCopyFailed: "Impossible de copier l’identifiant du carnet.",
     dragNotebook: "Déplacer le carnet « {{name}} »",
     expandCollapse: "Développer/réduire",
@@ -2623,7 +2623,7 @@ export const fr = {
     copyFailed: "Échec de la copie. Vérifiez les autorisations du presse-papiers et réessayez.",
     copyFieldLabel: "Champ",
     copyValueLabel: "Valeur",
-    clientAheadOfCloudInstance: "Ce client est plus récent que l'instance EdgeEver Cloud connectée. Les mises à jour serveur sont déployées automatiquement ; veuillez réessayer sous peu.",
+    clientAheadOfCloudInstance: "Ce client est plus récent que l'instance EdgeEver connectée. Les mises à jour serveur sont déployées automatiquement ; veuillez réessayer sous peu.",
     clientAheadOfInstanceByPlatform: {
       cloudflare: "Ce client est plus récent que l'instance cloud connectée. Vous pouvez attendre la mise à jour automatique quotidienne de l'instance ou exécuter le workflow « Update deployed EdgeEver ».",
       docker: "Ce client est plus récent que l'instance cloud connectée. Vous pouvez attendre la mise à jour automatique quotidienne de l'instance ou exécuter ./update.sh dans le dossier d'installation (par défaut ~/edgeever).",
@@ -3030,6 +3030,10 @@ export const fr = {
   memoList: {
     selectionCount: "{{count}} sélectionnée(s)",
     selectMemo: "Sélectionner des notes",
+    copyIds: "Copier les identifiants",
+    idsCopied: "Titres et identifiants des notes copiés ({{count}})",
+    idsCopyFailed: "Impossible de copier les identifiants des notes.",
+    idsUnavailable: "Certaines notes ne sont pas encore synchronisées ou chargées. Réessayez plus tard.",
     selectedListNone: "Désélectionner la liste actuelle",
     selectedListAll: "Sélectionner la liste actuelle",
     noSelectableInList: "Aucune note sélectionnable dans la liste actuelle",
@@ -3476,7 +3480,7 @@ export const fr = {
     versionHistory: "Historique des versions",
     copyNoteId: "Copier l'identifiant de la note",
     copyNoteIdAfterSync: "Copier l'identifiant de la note après synchronisation",
-    noteIdCopied: "Identifiant de la note copié : {{id}}",
+    noteIdCopied: "Identifiant de la note « {{name}} » copié : {{id}}",
     noteIdCopyFailed: "Impossible de copier l'identifiant de la note.",
     copyMarkdown: "Copier en Markdown",
     copySelectedMarkdown: "Copier la sélection en Markdown",
@@ -4811,7 +4815,8 @@ export const fr = {
       platformVersion: "Version du système",
       productionBuild: "Production",
       updateAvailableDescription: "Une nouvelle version est disponible. Appuyez pour afficher les détails.",
-      updateAvailableTitle: "Mise à jour disponible"
+      updateAvailableTitle: "Mise à jour disponible",
+      webViewEngine: "Moteur WebView"
     },
     update: {
       available: "Mise à jour disponible",

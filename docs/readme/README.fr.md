@@ -37,7 +37,7 @@
 EdgeEver est un espace de travail moderne et open source pour vos notes et votre base de connaissances. Il préserve le flux de travail classique et ultra-efficace à trois volets (Arborescence · Liste des notes · Éditeur), tout en offrant une architecture de données ouverte et une intégration fluide d'agents IA pour un contrôle total de vos données et une productivité intelligente.
 
 > [!TIP]
-> **[Prêt à l'emploi](https://app.edgeever.app/?ref=gh-readme-top)** : connectez-vous et profitez instantanément d'une synchronisation illimitée sur ordinateur, mobile et web, avec mises à jour automatiques et sauvegardes de récupération dans le cloud.  
+> **[Prêt à l'emploi](https://app.edgeever.app/?ref=gh-readme-top)** : connectez-vous et profitez instantanément d'une synchronisation sur ordinateur, mobile et web (2 appareils actifs en Free, illimités en Pro / Ultra), avec mises à jour automatiques et sauvegardes de récupération dans le cloud.  
 > 🎉 **Offre Nouvel An -25 %** (jusqu'au 15/01/2027) : ~~$48~~ **$36/an** ($3/mois, pass annuel unique **sans renouvellement automatique** & remboursement intégral sous 14 jours) · [Voir les tarifs](https://edgeever.org/en/pricing/?ref=gh-readme-top)
 >
 > **Vous préférez l'auto-hébergement ?** Entièrement open source — déployez-le sur votre compte Cloudflare ou votre VPS / NAS via Docker ([Guide de déploiement](#déploiement)). Si EdgeEver vous est utile, pensez à lui donner une ⭐ **Star** !
@@ -174,7 +174,7 @@ Suivez scrupuleusement ces 7 étapes dans l'ordre :
 
 > **Domaine personnalisé & accès** : Après le déploiement, vous pouvez utiliser directement le sous-domaine par défaut `*.workers.dev` attribué par Cloudflare, ou associer votre propre nom de domaine personnalisé dans les paramètres du Worker sous **Settings → Domains & Routes**.
 >
-> **Activation de Cloudflare R2** : Bien que Cloudflare R2 propose un [forfait de stockage gratuit](https://developers.cloudflare.com/r2/pricing/#free-tier) très généreux et largement suffisant pour une utilisation normale de prise de notes, vous devez d'abord activer l'abonnement R2 et renseigner un moyen de paiement. Cloudflare [prend officiellement en charge](https://developers.cloudflare.com/billing/get-started/update-billing-info/#supported-payment-methods) les cartes bancaires (Visa, Mastercard, UnionPay, etc.) ainsi que PayPal, Apple Pay, Google Pay et d'autres moyens de paiement.
+> **Activation de Cloudflare R2** : Bien que Cloudflare R2 propose un [forfait de stockage gratuit](https://developers.cloudflare.com/r2/pricing/#free-tier) très généreux et largement suffisant pour une utilisation normale de prise de notes, vous devez d'abord activer l'abonnement R2 et renseigner un moyen de paiement. Il est recommandé d'utiliser une carte **Visa / Mastercard** (avec les paiements internationaux en ligne activés) ou **PayPal** (voir les [moyens de paiement pris en charge par Cloudflare](https://developers.cloudflare.com/billing/get-started/update-billing-info/#supported-payment-methods)).
 
 </details>
 

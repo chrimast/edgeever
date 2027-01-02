@@ -1194,7 +1194,7 @@ export const de = {
     "showInAllNotes": "In „Alle Notizen“ anzeigen",
     "visibilitySaveFailed": "Die Sichtbarkeit des Notizbuchs konnte nicht gespeichert werden.",
     "noteSaveFailed": "Die geöffnete Notiz konnte nicht gespeichert werden. Speichere sie, bevor du dieses Notizbuch ausblendest.",
-    "idCopied": "Notizbuch-ID kopiert: {{id}}",
+    "idCopied": "ID des Notizbuchs „{{name}}“ kopiert: {{id}}",
     "idCopyFailed": "Notizbuch-ID konnte nicht kopiert werden.",
     "dragNotebook": "Notizbuch „{{name}}“ verschieben",
     "expandCollapse": "Ausklappen/Einklappen",
@@ -2623,7 +2623,7 @@ export const de = {
     "copyFailed": "Kopieren fehlgeschlagen. Überprüfen Sie die Berechtigungen für die Zwischenablage und versuchen Sie es erneut.",
     "copyFieldLabel": "Feld",
     "copyValueLabel": "Wert",
-    "clientAheadOfCloudInstance": "Dieser Client ist neuer als die verbundene EdgeEver Cloud-Instanz. Server-Updates werden automatisch ausgerollt – bitte versuchen Sie es bald erneut.",
+    "clientAheadOfCloudInstance": "Dieser Client ist neuer als die verbundene EdgeEver-Instanz. Server-Updates werden automatisch ausgerollt – bitte versuchen Sie es bald erneut.",
     "clientAheadOfInstanceByPlatform": {
       "cloudflare": "Dieser Client ist neuer als die verbundene Cloud-Instanz. Sie können auf die tägliche automatische Instanzaktualisierung warten oder den Workflow „Update deployed EdgeEver“ ausführen.",
       "docker": "Dieser Client ist neuer als die verbundene Cloud-Instanz. Sie können auf die tägliche automatische Instanzaktualisierung warten oder ./update.sh im Installationsverzeichnis (Standard: ~/edgeever) ausführen.",
@@ -3030,6 +3030,10 @@ export const de = {
   "memoList": {
     "selectionCount": "{{count}} ausgewählt",
     "selectMemo": "Notizen auswählen",
+    "copyIds": "IDs kopieren",
+    "idsCopied": "Notiztitel und IDs kopiert ({{count}})",
+    "idsCopyFailed": "Notiz-IDs konnten nicht kopiert werden.",
+    "idsUnavailable": "Einige Notizen wurden noch nicht synchronisiert oder geladen. Versuche es später erneut.",
     "selectedListNone": "Aktuelle Liste abwählen",
     "selectedListAll": "Aktuelle Liste auswählen",
     "noSelectableInList": "Keine auswählbaren Notizen in der aktuellen Liste",
@@ -3476,7 +3480,7 @@ export const de = {
     "versionHistory": "Versionsverlauf",
     "copyNoteId": "Notiz-ID kopieren",
     "copyNoteIdAfterSync": "Notiz-ID nach Synchronisierung kopieren",
-    "noteIdCopied": "Notiz-ID kopiert: {{id}}",
+    "noteIdCopied": "ID der Notiz „{{name}}“ kopiert: {{id}}",
     "noteIdCopyFailed": "Notiz-ID konnte nicht kopiert werden.",
     "copyMarkdown": "Markdown kopieren",
     "copySelectedMarkdown": "Auswahl als Markdown kopieren",
@@ -4814,7 +4818,8 @@ export const de = {
       "platformVersion": "Systemversion",
       "productionBuild": "Produktion",
       "updateAvailableDescription": "Eine neue Version ist verfügbar. Tippen Sie für Details.",
-      "updateAvailableTitle": "Update verfügbar"
+      "updateAvailableTitle": "Update verfügbar",
+      "webViewEngine": "WebView-Engine"
     },
     "update": {
       "available": "Update verfügbar",

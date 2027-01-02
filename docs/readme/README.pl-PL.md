@@ -37,7 +37,7 @@
 EdgeEver to nowoczesna, otwartoźródłowa przestrzeń do notatek i zarządzania wiedzą. Zachowuje wygodę klasycznego, wysoce efektywnego układu trzech paneli (drzewo katalogów · lista notatek · edytor), a jednocześnie daje kontrolę nad danymi i bezpośrednią współpracę z agentami AI.
 
 > [!TIP]
-> **[Gotowe od ręki](https://app.edgeever.app/?ref=gh-readme-top)** — zaloguj się i korzystaj od razu z natychmiastowej synchronizacji na nieograniczonej liczbie komputerów, telefonów i w przeglądarce, wraz z automatycznymi aktualizacjami i kopiami odzyskiwania w chmurze.  
+> **[Gotowe od ręki](https://app.edgeever.app/?ref=gh-readme-top)** — zaloguj się i korzystaj od razu z natychmiastowej synchronizacji na komputerach, telefonach i w przeglądarce (do 2 aktywnych urządzeń w Free, bez limitu w Pro / Ultra), wraz z automatycznymi aktualizacjami i kopiami odzyskiwania w chmurze.  
 > 🎉 **Promocja noworoczna -25%** (do 15.01.2027): ~~$48~~ **$36/rok** ($3/mies., jednorazowy pakiet roczny **bez automatycznego odnawiania** i 14 dni pełnego zwrotu) · [Zobacz cennik](https://edgeever.org/en/pricing/?ref=gh-readme-top)
 >
 > **Wolisz własny hosting?** W pełni open source — wdróż na własnym koncie Cloudflare albo przez Dockera na VPS / NAS ([Instrukcja wdrożenia](#wdrożenie)). Jeśli EdgeEver Ci pomaga, zostaw ⭐ **Star**!
@@ -174,7 +174,7 @@ Wykonaj poniższe siedem kroków w przeglądarce ściśle w podanej kolejności:
 
 > **Domena i dostęp**: Możesz użyć domyślnej domeny `*.workers.dev` lub podłączyć własną w ustawieniach Workera: **Settings → Domains & Routes**.
 >
-> **Aktywacja Cloudflare R2**: Choć [darmowy limit przestrzeni R2](https://developers.cloudflare.com/r2/pricing/#free-tier) wystarcza na typowe notatki, najpierw trzeba aktywować subskrypcję R2 i dodać metodę płatności. Cloudflare [obsługuje](https://developers.cloudflare.com/billing/get-started/update-billing-info/#supported-payment-methods) karty UnionPay, Visa i Mastercard oraz PayPal, Apple Pay i Google Pay.
+> **Aktywacja Cloudflare R2**: Choć [darmowy limit przestrzeni R2](https://developers.cloudflare.com/r2/pricing/#free-tier) wystarcza na typowe notatki, najpierw trzeba aktywować subskrypcję R2 i dodać metodę płatności. Zalecamy kartę **Visa / Mastercard** (z włączonymi płatnościami międzynarodowymi online) lub **PayPal** (pełna lista w [dokumentacji metod płatności Cloudflare](https://developers.cloudflare.com/billing/get-started/update-billing-info/#supported-payment-methods)).
 
 </details>
 

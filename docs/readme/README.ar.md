@@ -37,7 +37,7 @@
 يُعدّ EdgeEver مساحة عمل حديثة ومفتوحة المصدر للملاحظات وقاعدة المعرفة. تحافظ على سير العمل الكلاسيكي عالي الكفاءة ذي الألواح الثلاثة (عرض الشجرة · قائمة الملاحظات · المحرر)، وتوفّر في الوقت نفسه بنية بيانات مفتوحة وتكاملًا سلسًا مع وكلاء الذكاء الاصطناعي (AI Agents)، لتمنحك ملكية كاملة لبياناتك وإنتاجية ذكية.
 
 > [!TIP]
-> **[جاهز للاستخدام فورًا](https://app.edgeever.app/?ref=gh-readme-top)** — سجّل الدخول واحصل فورًا على مزامنة غير محدودة عبر الحاسوب والهاتف والويب، مع تحديثات تلقائية ونسخ احتياطية سحابية للاستعادة.  
+> **[جاهز للاستخدام فورًا](https://app.edgeever.app/?ref=gh-readme-top)** — سجّل الدخول واحصل فورًا على مزامنة عبر الحاسوب والهاتف والويب (جهازان نشطان في باقة Free، وغير محدود في Pro / Ultra)، مع تحديثات تلقائية ونسخ احتياطية سحابية للاستعادة.  
 > 🎉 **خصم العام الجديد 25%** (حتى 2027-01-15): ~~&lrm;$48~~ **&lrm;$36/سنة** (&lrm;$3/شهر، باقة سنوية لمرة واحدة **دون تجديد تلقائي** واسترداد كامل خلال 14 يومًا) · [عرض الباقات والأسعار](https://edgeever.org/en/pricing/?ref=gh-readme-top)
 >
 > **تفضّل الاستضافة الذاتية؟** مفتوح المصدر بالكامل — انشره على حسابك في Cloudflare أو عبر Docker على VPS / NAS ([دليل النشر](#النشر)). إذا أفادك EdgeEver، فادعمنا بنجمة ⭐ **Star**!
@@ -173,7 +173,7 @@ Deploy EdgeEver entirely through GitHub and Cloudflare:
 
 > **النطاق المخصص والوصول**: بعد النشر، يمكنك استخدام نطاق &lrm;`*.workers.dev` الافتراضي الذي تخصصه Cloudflare مباشرة، أو ربط نطاقك المخصص من إعدادات Worker ضمن **Settings → Domains & Routes**.
 >
-> **تفعيل Cloudflare R2**: مع أن Cloudflare R2 يقدّم [حصة تخزين مجانية](https://developers.cloudflare.com/r2/pricing/#free-tier) سخية تبقى أعباء الملاحظات ضمنها بالكامل، عليك أولًا تفعيل اشتراك R2 وإضافة وسيلة دفع. تدعم Cloudflare [رسميًا](https://developers.cloudflare.com/billing/get-started/update-billing-info/#supported-payment-methods) بطاقات UnionPay و Visa و Mastercard وغيرها، إضافة إلى PayPal و Apple Pay و Google Pay وغيرها من وسائل الدفع.
+> **تفعيل Cloudflare R2**: مع أن Cloudflare R2 يقدّم [حصة تخزين مجانية](https://developers.cloudflare.com/r2/pricing/#free-tier) سخية تبقى أعباء الملاحظات ضمنها بالكامل، عليك أولًا تفعيل اشتراك R2 وإضافة وسيلة دفع. يُنصح باستخدام بطاقة **Visa / Mastercard** (مع تفعيل المدفوعات الدولية عبر الإنترنت) أو **PayPal** (راجع [وسائل الدفع المدعومة من Cloudflare](https://developers.cloudflare.com/billing/get-started/update-billing-info/#supported-payment-methods)).
 
 </details>
 

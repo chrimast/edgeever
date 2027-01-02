@@ -37,7 +37,7 @@
 EdgeEver は、オープンソースのノートと知識ベースの作業領域です。クラシックで高効率な三ペインの作業体験（ツリー階層・ノート一覧・エディタ）を継承しつつ、データを自分で持ち、AI Agent と連携できます。
 
 > [!TIP]
-> **[すぐ使い始める](https://app.edgeever.app/?ref=gh-readme-top)** — ログインするだけで PC・スマホ・Web を台数無制限で即時同期。自動アップデートやクラウド復元バックアップも標準搭載です。  
+> **[すぐ使い始める](https://app.edgeever.app/?ref=gh-readme-top)** — ログインするだけで PC・スマホ・Web を即時同期（Free は同時 2 台、Pro / Ultra は台数無制限）。自動アップデートやクラウド復元バックアップも標準搭載です。  
 > 🎉 **新年早割 25% OFF**（2027-01-15 まで）：~~$48~~ **$36/年**（月 $3・**自動更新なしの年額パス**・14日間全額返金保証）· [料金プランを見る](https://edgeever.org/en/pricing/?ref=gh-readme-top)
 >
 > **自分で構築したい方へ：** フルスタック OSS として、ご自身の Cloudflare アカウントや VPS / NAS（Docker）へセルフホストできます（[導入ガイドを見る](#導入)）。役に立ったらぜひ ⭐ **Star** をお願いします！
@@ -174,7 +174,7 @@ GitHub と Cloudflare のオンライン操作だけで EdgeEver を導入して
 
 > **ドメインとアクセス**：デプロイ完了後は、Cloudflare から自動で割り当てられる `*.workers.dev` ドメインでそのまま利用できるほか、Worker の **Settings → Domains & Routes** で独自のカスタムドメインを紐付けることもできます。
 >
-> **Cloudflare R2 の有効化**：Cloudflare R2 にはノート用途で足りる [無料保存枠](https://developers.cloudflare.com/r2/pricing/#free-tier) がありますが、先に R2 のサブスクリプションを有効にし、支払い方法を登録する必要があります。Cloudflare は [公式に](https://developers.cloudflare.com/billing/get-started/update-billing-info/#supported-payment-methods) UnionPay、Visa、Mastercard などのカードと、PayPal、Apple Pay、Google Pay などを受け付けます。
+> **Cloudflare R2 の有効化**：Cloudflare R2 にはノート用途で足りる [無料保存枠](https://developers.cloudflare.com/r2/pricing/#free-tier) がありますが、先に R2 のサブスクリプションを有効にし、支払い方法を登録する必要があります。海外オンライン決済に対応した **Visa / Mastercard** または **PayPal** の利用をおすすめします（一覧は [Cloudflare 公式の対応支払い方法](https://developers.cloudflare.com/billing/get-started/update-billing-info/#supported-payment-methods) を参照）。
 
 </details>
 
